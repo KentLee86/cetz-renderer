@@ -12,6 +12,16 @@ The binary is `target/release/cetz-render.exe`.
 
 ## Single-file converter
 
+Each example ships with its Typst source plus rendered SVG and PNG outputs. Release
+packages include the complete `examples/` directory; missing outputs are
+generated automatically during packaging.
+
+### CeTZ editor export
+
+[Typst source](examples/editor-export.typ) · [SVG output](examples/editor-export.svg) · [PNG output](examples/editor-export.png)
+
+<p><img src="examples/editor-export.png" alt="CeTZ editor export preview" width="620"></p>
+
 ```powershell
 # SVG
 target/release/cetz-render.exe render `
@@ -35,9 +45,15 @@ target/release/cetz-render.exe render `
 
 System font scanning is disabled by default. Use `--system-fonts` or repeated `--font-path DIR` options when a document needs additional fonts.
 
+### Embedded Korean font
+
 Noto Sans KR Regular is embedded in the binary. This example renders Korean,
 English, and numbers to SVG and PNG without enabling system fonts or supplying a
 font path:
+
+[Typst source](examples/embedded-noto/embedded-noto.typ) · [SVG output](examples/embedded-noto/embedded-noto.svg) · [PNG output](examples/embedded-noto/embedded-noto.png)
+
+<p><img src="examples/embedded-noto/embedded-noto.png" alt="Embedded Korean font preview" width="620"></p>
 
 ```powershell
 target/release/cetz-render.exe render `
@@ -48,8 +64,14 @@ target/release/cetz-render.exe render `
   examples/embedded-noto/embedded-noto.typ
 ```
 
+### Company risk card
+
 The company risk-card example keeps its source in a dedicated example folder
 and uses only CeTZ primitives plus the embedded Korean font:
+
+[Typst source](examples/company-risk-card/company-risk-card.typ) · [SVG output](examples/company-risk-card/company-risk-card.svg) · [PNG output](examples/company-risk-card/company-risk-card.png)
+
+<p><img src="examples/company-risk-card/company-risk-card.png" alt="Company risk card preview" width="720"></p>
 
 ```powershell
 target/release/cetz-render.exe render `
@@ -59,8 +81,38 @@ target/release/cetz-render.exe render `
   examples/company-risk-card/company-risk-card.typ
 ```
 
+### Serial protocol specification
+
+The two-page serial protocol example demonstrates a reusable Typst component
+module for packet frames, command cards, parameter tables, and callouts. It
+renders a Korean UART datasheet without system fonts:
+
+[Typst source](examples/serial-protocol/serial-protocol.typ) ·
+[Component source](examples/serial-protocol/protocol-components.typ) ·
+[Page 1 SVG](examples/serial-protocol/serial-protocol-001.svg) ·
+[Page 2 SVG](examples/serial-protocol/serial-protocol-002.svg)
+
+<p>
+  <img src="examples/serial-protocol/serial-protocol-001.png" alt="Serial protocol preview page 1" width="390">
+  <img src="examples/serial-protocol/serial-protocol-002.png" alt="Serial protocol preview page 2" width="390">
+</p>
+
+```powershell
+target/release/cetz-render.exe render `
+  --root . `
+  --format both `
+  --output-dir rendered-rs `
+  examples/serial-protocol/serial-protocol.typ
+```
+
+### UV meter front panel
+
 The front-panel example models a UV meter with a segmented LCD and five tactile
 buttons:
+
+[Typst source](examples/uv-meter-front.typ) · [SVG output](examples/uv-meter-front.svg) · [PNG output](examples/uv-meter-front.png)
+
+<p><img src="examples/uv-meter-front.png" alt="UV meter front-panel preview" width="420"></p>
 
 ```powershell
 target/release/cetz-render.exe render `
@@ -70,8 +122,14 @@ target/release/cetz-render.exe render `
   examples/uv-meter-front.typ
 ```
 
+### LCD key deck front view
+
 A second front-view device example reconstructs a 3 x 5 LCD key deck with a
 narrow system-status display from a physical reference:
+
+[Typst source](examples/monstar-deck-front.typ) · [SVG output](examples/monstar-deck-front.svg) · [PNG output](examples/monstar-deck-front.png)
+
+<p><img src="examples/monstar-deck-front.png" alt="LCD key deck front-view preview" width="620"></p>
 
 ```powershell
 target/release/cetz-render.exe render `
@@ -81,8 +139,14 @@ target/release/cetz-render.exe render `
   examples/monstar-deck-front.typ
 ```
 
+### LCD key deck isometric view
+
 The same device is also available in a raised three-quarter perspective matched
 to the physical reference, with visible front and side surfaces:
+
+[Typst source](examples/monstar-deck-isometric.typ) · [SVG output](examples/monstar-deck-isometric.svg) · [PNG output](examples/monstar-deck-isometric.png)
+
+<p><img src="examples/monstar-deck-isometric.png" alt="LCD key deck isometric preview" width="620"></p>
 
 ```powershell
 target/release/cetz-render.exe render `

@@ -12,6 +12,10 @@ check:
 render-card:
     cargo run --release -- render --root . --format both --output-dir rendered-rs --json examples/company-risk-card/company-risk-card.typ
 
+render-examples:
+    cargo build --release --locked
+    python scripts/render_examples.py --force
+
 check-version version:
     python -c "import json, subprocess, sys; raw = subprocess.check_output(['cargo', 'metadata', '--no-deps', '--format-version', '1']); actual = json.loads(raw.decode('utf-8-sig'))['packages'][0]['version']; expected = '{{version}}'; sys.exit(0) if actual == expected else sys.exit(f'Cargo.toml version {actual} does not match requested release {expected}')"
 
@@ -19,23 +23,27 @@ release-build target:
     cargo build --release --locked --target {{target}}
 
 package-windows version: (release-build "x86_64-pc-windows-msvc")
+    python scripts/render_examples.py --renderer 'target/x86_64-pc-windows-msvc/release/cetz-render.exe'
     if (Test-Path 'dist/cetz-render-v{{version}}-windows-x86_64') { Remove-Item -Recurse -Force 'dist/cetz-render-v{{version}}-windows-x86_64' }
     if (Test-Path 'dist/cetz-render-v{{version}}-windows-x86_64.zip') { Remove-Item -Force 'dist/cetz-render-v{{version}}-windows-x86_64.zip' }
     New-Item -ItemType Directory -Force 'dist/cetz-render-v{{version}}-windows-x86_64' | Out-Null
     Copy-Item 'target/x86_64-pc-windows-msvc/release/cetz-render.exe' 'dist/cetz-render-v{{version}}-windows-x86_64/cetz-render.exe'
     Copy-Item 'README.md','LICENSE' 'dist/cetz-render-v{{version}}-windows-x86_64/'
+    Copy-Item -Recurse 'examples' 'dist/cetz-render-v{{version}}-windows-x86_64/examples'
     Compress-Archive -Path 'dist/cetz-render-v{{version}}-windows-x86_64/*' -DestinationPath 'dist/cetz-render-v{{version}}-windows-x86_64.zip'
 
 package-linux version: (release-build "x86_64-unknown-linux-gnu")
+    python scripts/render_examples.py --renderer 'target/x86_64-unknown-linux-gnu/release/cetz-render'
     rm -rf 'dist/cetz-render-v{{version}}-linux-x86_64'
     rm -f 'dist/cetz-render-v{{version}}-linux-x86_64.tar.gz'
     mkdir -p 'dist/cetz-render-v{{version}}-linux-x86_64'
     cp 'target/x86_64-unknown-linux-gnu/release/cetz-render' 'dist/cetz-render-v{{version}}-linux-x86_64/cetz-render'
     cp README.md LICENSE 'dist/cetz-render-v{{version}}-linux-x86_64/'
+    cp -R examples 'dist/cetz-render-v{{version}}-linux-x86_64/examples'
     tar -C dist -czf 'dist/cetz-render-v{{version}}-linux-x86_64.tar.gz' 'cetz-render-v{{version}}-linux-x86_64'
 
-package-linux-local version: (check-version version)
-    docker run --rm --mount "type=bind,source={{justfile_directory()}},target=/work" --mount "source=cetz-renderer-cargo-registry,target=/usr/local/cargo/registry" --workdir /work rust:1.92-bookworm bash -lc "cargo build --release --locked --target x86_64-unknown-linux-gnu && rm -rf 'dist/cetz-render-v{{version}}-linux-x86_64' 'dist/cetz-render-v{{version}}-linux-x86_64.tar.gz' && mkdir -p 'dist/cetz-render-v{{version}}-linux-x86_64' && cp 'target/x86_64-unknown-linux-gnu/release/cetz-render' 'dist/cetz-render-v{{version}}-linux-x86_64/cetz-render' && cp README.md LICENSE 'dist/cetz-render-v{{version}}-linux-x86_64/' && tar -C dist -czf 'dist/cetz-render-v{{version}}-linux-x86_64.tar.gz' 'cetz-render-v{{version}}-linux-x86_64'"
+package-linux-local version: (check-version version) render-examples
+    docker run --rm --mount "type=bind,source={{justfile_directory()}},target=/work" --mount "source=cetz-renderer-cargo-registry,target=/usr/local/cargo/registry" --workdir /work rust:1.92-bookworm bash -lc "cargo build --release --locked --target x86_64-unknown-linux-gnu && rm -rf 'dist/cetz-render-v{{version}}-linux-x86_64' 'dist/cetz-render-v{{version}}-linux-x86_64.tar.gz' && mkdir -p 'dist/cetz-render-v{{version}}-linux-x86_64' && cp 'target/x86_64-unknown-linux-gnu/release/cetz-render' 'dist/cetz-render-v{{version}}-linux-x86_64/cetz-render' && cp README.md LICENSE 'dist/cetz-render-v{{version}}-linux-x86_64/' && cp -R examples 'dist/cetz-render-v{{version}}-linux-x86_64/examples' && tar -C dist -czf 'dist/cetz-render-v{{version}}-linux-x86_64.tar.gz' 'cetz-render-v{{version}}-linux-x86_64'"
 
 package-all-local version: (check-version version)
     just package-windows {{version}}
