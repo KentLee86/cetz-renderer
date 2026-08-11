@@ -1,6 +1,42 @@
 # CeTZ Renderer
 
-Native Typst 0.14.2 renderer. One binary provides a single-file CLI and a long-running HTTP daemon. Typst, CeTZ package resolution, embedded fonts, SVG export, and PNG rasterization run in-process; `typst.exe`, Node, and Sharp are not launched.
+CeTZ Renderer turns Typst and CeTZ documents into production-quality SVG and
+high-resolution PNG. Use it for technical diagrams, hardware front panels,
+embedded UI mockups, report graphics, product illustrations, and other visuals
+that need deterministic, scriptable output.
+
+One native Rust binary provides both a single-file CLI and a concurrent HTTP
+rendering service. Typst compilation, CeTZ package resolution, embedded fonts,
+SVG export, and PNG rasterization all run in-process; `typst.exe`, Node, and
+Sharp are not launched.
+
+## What you can build
+
+The examples cover more than basic shapes:
+
+| Example | What it demonstrates |
+| --- | --- |
+| [`editor-export.typ`](examples/editor-export.typ) | Named shapes, connectors, rotation, and editor-generated CeTZ source |
+| [`embedded-noto.typ`](examples/embedded-noto/embedded-noto.typ) | Korean, English, numbers, and the embedded Noto Sans KR font |
+| [`company-risk-card.typ`](examples/company-risk-card/company-risk-card.typ) | Report cards, icons, score rings, badges, and structured information panels |
+| [`ddr3l-power-domain.typ`](examples/ddr3l-power-domain/ddr3l-power-domain.typ) | Dense technical diagrams, package pins, circuit symbols, and aligned annotations |
+| [`uv-meter-front.typ`](examples/uv-meter-front.typ) | Industrial instrument panels, segmented LCDs, labels, and tactile controls |
+| [`monstar-deck-front.typ`](examples/monstar-deck-front.typ) | Product front views, display grids, bezels, and status interfaces |
+| [`monstar-deck-isometric.typ`](examples/monstar-deck-isometric.typ) | Raised three-quarter product illustrations with visible front and side surfaces |
+
+## Outputs and integration
+
+- **SVG** preserves vector geometry for documentation, web use, and further editing.
+- **PNG** rasterizes at a caller-selected PPI for reports, previews, and UI assets.
+- **Both** compiles the Typst document once, then exports SVG and PNG from the
+  same compiled pages.
+- **CLI** supports local files, scripts, build pipelines, and batch jobs.
+- **HTTP daemon** provides warm, bounded-concurrency rendering for applications
+  and services.
+
+Multi-page inputs produce `name-001.svg`, `name-002.svg`, and equivalent PNG
+names. System font discovery is disabled by default; Noto Sans KR Regular is
+embedded for deterministic Korean and Latin text rendering.
 
 ## Build
 
@@ -33,11 +69,7 @@ target/release/cetz-render.exe render `
   ../cetz/rendered/local-demo.typ
 ```
 
-System font scanning is disabled by default. Use `--system-fonts` or repeated `--font-path DIR` options when a document needs additional fonts.
-
-Noto Sans KR Regular is embedded in the binary. This example renders Korean,
-English, and numbers to SVG and PNG without enabling system fonts or supplying a
-font path:
+Render any bundled example by replacing the final input path. For example:
 
 ```powershell
 target/release/cetz-render.exe render `
@@ -45,54 +77,11 @@ target/release/cetz-render.exe render `
   --format both `
   --output-dir rendered-rs `
   --json `
-  examples/embedded-noto/embedded-noto.typ
+  examples/ddr3l-power-domain/ddr3l-power-domain.typ
 ```
 
-The company risk-card example keeps its source in a dedicated example folder
-and uses only CeTZ primitives plus the embedded Korean font:
-
-```powershell
-target/release/cetz-render.exe render `
-  --root . `
-  --format both `
-  --output-dir rendered-rs `
-  examples/company-risk-card/company-risk-card.typ
-```
-
-The front-panel example models a UV meter with a segmented LCD and five tactile
-buttons:
-
-```powershell
-target/release/cetz-render.exe render `
-  --root . `
-  --format both `
-  --output-dir rendered-rs `
-  examples/uv-meter-front.typ
-```
-
-A second front-view device example reconstructs a 3 x 5 LCD key deck with a
-narrow system-status display from a physical reference:
-
-```powershell
-target/release/cetz-render.exe render `
-  --root . `
-  --format both `
-  --output-dir rendered-rs `
-  examples/monstar-deck-front.typ
-```
-
-The same device is also available in a raised three-quarter perspective matched
-to the physical reference, with visible front and side surfaces:
-
-```powershell
-target/release/cetz-render.exe render `
-  --root . `
-  --format both `
-  --output-dir rendered-rs `
-  examples/monstar-deck-isometric.typ
-```
-
-Multi-page inputs produce `name-001.svg`, `name-002.svg`, and equivalent PNG names.
+Use `--system-fonts` or repeated `--font-path DIR` options when a document needs
+fonts beyond the embedded Noto Sans KR face.
 
 ## Daemon
 
