@@ -1,0 +1,4 @@
+/target/
+/rendered-rs/
+/rendered-rs-daemon/
+*.log

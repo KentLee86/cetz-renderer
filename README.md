@@ -1,0 +1,92 @@
+# CeTZ Renderer
+
+Native Typst 0.14.2 renderer. One binary provides a single-file CLI and a long-running HTTP daemon. Typst, CeTZ package resolution, embedded fonts, SVG export, and PNG rasterization run in-process; `typst.exe`, Node, and Sharp are not launched.
+
+## Build
+
+```powershell
+cargo build --release
+```
+
+The binary is `target/release/cetz-render.exe`.
+
+## Single-file converter
+
+```powershell
+# SVG
+target/release/cetz-render.exe render `
+  --root . `
+  examples/editor-export.typ
+
+# SVG and PNG from one Typst compilation
+target/release/cetz-render.exe render `
+  --root . `
+  --format both `
+  --output-dir rendered-rs `
+  --json `
+  examples/editor-export.typ
+
+# Local CeTZ checkout import
+target/release/cetz-render.exe render `
+  --root ../cetz `
+  --format both `
+  ../cetz/rendered/local-demo.typ
+```
+
+System font scanning is disabled by default. Use `--system-fonts` or repeated `--font-path DIR` options when a document needs additional fonts.
+
+Multi-page inputs produce `name-001.svg`, `name-002.svg`, and equivalent PNG names.
+
+## Daemon
+
+```powershell
+target/release/cetz-render.exe serve `
+  --root . `
+  --output-root rendered-rs-daemon `
+  --bind 127.0.0.1:7439 `
+  --workers 8 `
+  --queue-capacity 64 `
+  --warmup examples/editor-export.typ
+```
+
+Health:
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:7439/health
+```
+
+Render:
+
+```powershell
+$body = @{
+  input = "examples/editor-export.typ"
+  format = "both"
+  ppi = 144
+} | ConvertTo-Json
+
+Invoke-RestMethod `
+  -Method Post `
+  -ContentType "application/json" `
+  -Body $body `
+  http://127.0.0.1:7439/render
+```
+
+Every request receives a unique job directory. Returned `url` values are available below `/artifacts/<job-id>/...`.
+
+The daemon admits at most `workers + queue-capacity` requests. When full, it responds with HTTP 429 instead of creating unbounded work or memory use. Input paths are resolved under `--root` and cannot escape it.
+
+`--warmup` compiles one representative document before the HTTP listener starts,
+so font, package, CeTZ/WASM, and memoization cold-start work is not paid by the
+first user request. JSON timings separate engine initialization, queue wait,
+Typst compile, SVG/PNG export, artifact write, and end-to-end total where
+applicable.
+
+## Using it from another repository
+
+This is an independent Git project. A consumer such as CeTZ Studio can invoke
+the installed binary or daemon over HTTP. If source-level pinning is preferred,
+add this repository as a Git submodule in the consumer; do not copy renderer
+source back into the application repository.
+
+See `docs/ARCHITECTURE_AND_PERFORMANCE.md` for component boundaries, measured
+timings, and the rationale for the daemon architecture.
