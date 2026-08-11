@@ -1,6 +1,45 @@
 # CeTZ Renderer
 
-Native Typst 0.14.2 renderer. One binary provides a single-file CLI and a long-running HTTP daemon. Typst, CeTZ package resolution, embedded fonts, SVG export, PNG rasterization, and PDF export run in-process; `typst.exe`, Node, and Sharp are not launched.
+CeTZ Renderer turns Typst and CeTZ documents into production-quality SVG and
+high-resolution PNG and PDF. Use it for technical diagrams, hardware front panels,
+embedded UI mockups, report graphics, product illustrations, and other visuals
+that need deterministic, scriptable output.
+
+One native Rust binary provides both a single-file CLI and a concurrent HTTP
+rendering service. Typst compilation, CeTZ package resolution, embedded fonts,
+SVG export, PNG rasterization, and PDF export all run in-process; `typst.exe`, Node, and
+Sharp are not launched.
+
+## What you can build
+
+The examples cover more than basic shapes:
+
+| Example | What it demonstrates |
+| --- | --- |
+| [`editor-export.typ`](examples/editor-export/editor-export.typ) | Named shapes, connectors, rotation, and editor-generated CeTZ source |
+| [`embedded-noto.typ`](examples/embedded-noto/embedded-noto.typ) | Korean, English, numbers, and the embedded Noto Sans KR font |
+| [`company-risk-card.typ`](examples/company-risk-card/company-risk-card.typ) | Report cards, icons, score rings, badges, and structured information panels |
+| [`ddr3l-power-domain.typ`](examples/ddr3l-power-domain/ddr3l-power-domain.typ) | Dense technical diagrams, package pins, circuit symbols, and aligned annotations |
+| [`serial-protocol.typ`](examples/serial-protocol/serial-protocol.typ) | Reusable packet components and a two-page Korean UART specification |
+| [`uv-meter-front.typ`](examples/uv-meter-front/uv-meter-front.typ) | Industrial instrument panels, segmented LCDs, labels, and tactile controls |
+| [`monstar-deck-front.typ`](examples/monstar-deck-front/monstar-deck-front.typ) | Product front views, display grids, bezels, and status interfaces |
+| [`monstar-deck-isometric.typ`](examples/monstar-deck-isometric/monstar-deck-isometric.typ) | Raised three-quarter product illustrations with visible front and side surfaces |
+
+## Outputs and integration
+
+- **SVG** preserves vector geometry for documentation, web use, and further editing.
+- **PNG** rasterizes at a caller-selected PPI for reports, previews, and UI assets.
+- **PDF** provides a single portable document, including all pages of multi-page inputs.
+- **Both** compiles the Typst document once, then exports SVG and PNG from the
+  same compiled pages.
+- **All** compiles once and exports SVG, PNG, and PDF together.
+- **CLI** supports local files, scripts, build pipelines, and batch jobs.
+- **HTTP daemon** provides warm, bounded-concurrency rendering for applications
+  and services.
+
+Multi-page inputs produce numbered SVG/PNG files and one multi-page PDF.
+System font discovery is disabled by default; Noto Sans KR Regular is embedded
+for deterministic Korean and Latin text rendering.
 
 ## Build
 
@@ -65,6 +104,23 @@ target/release/cetz-render.exe render `
   --output-dir rendered-rs `
   --json `
   examples/embedded-noto/embedded-noto.typ
+```
+
+### DDR3L power-domain diagram
+
+This dense technical example shows package pins, power rails, circuit symbols,
+and aligned annotations:
+
+[Typst source](examples/ddr3l-power-domain/ddr3l-power-domain.typ) · [SVG output](examples/ddr3l-power-domain/ddr3l-power-domain.svg) · [PNG output](examples/ddr3l-power-domain/ddr3l-power-domain.png) · [PDF output](examples/ddr3l-power-domain/ddr3l-power-domain.pdf)
+
+<p><img src="examples/ddr3l-power-domain/ddr3l-power-domain.png" alt="DDR3L power-domain diagram preview" width="720"></p>
+
+```powershell
+target/release/cetz-render.exe render `
+  --root . `
+  --format all `
+  --output-dir rendered-rs `
+  examples/ddr3l-power-domain/ddr3l-power-domain.typ
 ```
 
 ### Company risk card
