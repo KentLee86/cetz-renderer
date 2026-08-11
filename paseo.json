@@ -12,6 +12,9 @@
     "render-example": {
       "command": "cargo run --release -- render --root . --format both --output-dir rendered-rs --json examples/editor-export.typ"
     },
+    "render-noto-example": {
+      "command": "cargo run --release -- render --root . --format both --output-dir rendered-rs --json examples/embedded-noto/embedded-noto.typ"
+    },
     "daemon": {
       "type": "service",
       "command": "cargo run --release -- serve --root . --output-root rendered-rs-daemon --workers 8 --queue-capacity 64 --warmup examples/editor-export.typ"

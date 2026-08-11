@@ -1,0 +1,51 @@
+set shell := ["bash", "-euo", "pipefail", "-c"]
+set windows-shell := ["powershell.exe", "-NoLogo", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command"]
+
+default:
+    @just --list
+
+check:
+    cargo fmt -- --check
+    cargo clippy --all-targets -- -D warnings
+    cargo test
+
+render-card:
+    cargo run --release -- render --root . --format both --output-dir rendered-rs --json examples/company-risk-card/company-risk-card.typ
+
+check-version version:
+    python -c "import json, subprocess, sys; raw = subprocess.check_output(['cargo', 'metadata', '--no-deps', '--format-version', '1']); actual = json.loads(raw.decode('utf-8-sig'))['packages'][0]['version']; expected = '{{version}}'; sys.exit(0) if actual == expected else sys.exit(f'Cargo.toml version {actual} does not match requested release {expected}')"
+
+release-build target:
+    cargo build --release --locked --target {{target}}
+
+package-windows version: (release-build "x86_64-pc-windows-msvc")
+    if (Test-Path 'dist/cetz-render-v{{version}}-windows-x86_64') { Remove-Item -Recurse -Force 'dist/cetz-render-v{{version}}-windows-x86_64' }
+    if (Test-Path 'dist/cetz-render-v{{version}}-windows-x86_64.zip') { Remove-Item -Force 'dist/cetz-render-v{{version}}-windows-x86_64.zip' }
+    New-Item -ItemType Directory -Force 'dist/cetz-render-v{{version}}-windows-x86_64' | Out-Null
+    Copy-Item 'target/x86_64-pc-windows-msvc/release/cetz-render.exe' 'dist/cetz-render-v{{version}}-windows-x86_64/cetz-render.exe'
+    Copy-Item 'README.md','LICENSE' 'dist/cetz-render-v{{version}}-windows-x86_64/'
+    Compress-Archive -Path 'dist/cetz-render-v{{version}}-windows-x86_64/*' -DestinationPath 'dist/cetz-render-v{{version}}-windows-x86_64.zip'
+
+package-linux version: (release-build "x86_64-unknown-linux-gnu")
+    rm -rf 'dist/cetz-render-v{{version}}-linux-x86_64'
+    rm -f 'dist/cetz-render-v{{version}}-linux-x86_64.tar.gz'
+    mkdir -p 'dist/cetz-render-v{{version}}-linux-x86_64'
+    cp 'target/x86_64-unknown-linux-gnu/release/cetz-render' 'dist/cetz-render-v{{version}}-linux-x86_64/cetz-render'
+    cp README.md LICENSE 'dist/cetz-render-v{{version}}-linux-x86_64/'
+    tar -C dist -czf 'dist/cetz-render-v{{version}}-linux-x86_64.tar.gz' 'cetz-render-v{{version}}-linux-x86_64'
+
+publish version: (check-version version)
+    #!/usr/bin/env bash
+    set -euo pipefail
+    test "$(git describe --tags --exact-match)" = "v{{version}}"
+    gh release create "v{{version}}" dist/* \
+      --repo KentLee86/cetz-renderer \
+      --title "cetz-render v{{version}}" \
+      --generate-notes \
+      --verify-tag
+
+release version: (check-version version) check
+    git diff --quiet
+    git diff --cached --quiet
+    git tag -a 'v{{version}}' -m 'cetz-render v{{version}}'
+    git push --atomic origin HEAD 'refs/tags/v{{version}}'

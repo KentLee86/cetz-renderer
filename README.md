@@ -35,6 +35,30 @@ target/release/cetz-render.exe render `
 
 System font scanning is disabled by default. Use `--system-fonts` or repeated `--font-path DIR` options when a document needs additional fonts.
 
+Noto Sans KR Regular is embedded in the binary. This example renders Korean,
+English, and numbers to SVG and PNG without enabling system fonts or supplying a
+font path:
+
+```powershell
+target/release/cetz-render.exe render `
+  --root . `
+  --format both `
+  --output-dir rendered-rs `
+  --json `
+  examples/embedded-noto/embedded-noto.typ
+```
+
+The company risk-card example keeps its source in a dedicated example folder
+and uses only CeTZ primitives plus the embedded Korean font:
+
+```powershell
+target/release/cetz-render.exe render `
+  --root . `
+  --format both `
+  --output-dir rendered-rs `
+  examples/company-risk-card/company-risk-card.typ
+```
+
 Multi-page inputs produce `name-001.svg`, `name-002.svg`, and equivalent PNG names.
 
 ## Daemon

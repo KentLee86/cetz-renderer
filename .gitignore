@@ -1,4 +1,5 @@
 /target/
+/dist/
 /rendered-rs/
 /rendered-rs-daemon/
 *.log

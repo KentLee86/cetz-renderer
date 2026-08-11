@@ -10,6 +10,7 @@ use typst_as_lib::typst_kit_options::TypstKitFontOptions;
 use typst_as_lib::{TypstEngine, TypstTemplateCollection};
 
 pub const TYPST_VERSION: &str = "0.14.2";
+const NOTO_SANS_KR_REGULAR: &[u8] = include_bytes!("../assets/fonts/NotoSansKR-Regular.otf");
 
 #[derive(Debug, Clone)]
 pub struct EngineConfig {
@@ -73,6 +74,7 @@ impl Renderer {
         // Do not wrap the project resolver in typst-as-lib's source cache: daemon
         // jobs must observe file changes. Typst/comemo still caches unchanged work.
         let mut builder = TypstEngine::builder()
+            .fonts([NOTO_SANS_KR_REGULAR])
             .search_fonts_with(font_options)
             .add_file_resolver(FileSystemResolver::new(root.clone()))
             .with_package_file_resolver();
@@ -221,5 +223,45 @@ mod tests {
     #[test]
     fn milliseconds_are_fractional() {
         assert_eq!(millis(Duration::from_micros(1250)), 1.25);
+    }
+
+    #[test]
+    fn embedded_noto_renders_without_system_fonts() {
+        let renderer = Renderer::new(EngineConfig {
+            root: PathBuf::from(env!("CARGO_MANIFEST_DIR")),
+            system_fonts: false,
+            font_paths: Vec::new(),
+            cache_generations: 10,
+        })
+        .expect("renderer should initialize with embedded fonts");
+
+        let outcome = renderer
+            .render(
+                Path::new("examples/embedded-noto/embedded-noto.typ"),
+                &[OutputFormat::Svg, OutputFormat::Png],
+                144.0,
+            )
+            .expect("embedded Noto example should render");
+
+        assert!(
+            outcome.warnings.is_empty(),
+            "warnings: {:?}",
+            outcome.warnings
+        );
+        assert_eq!(outcome.artifacts.len(), 2);
+
+        let svg = outcome
+            .artifacts
+            .iter()
+            .find(|artifact| artifact.format == OutputFormat::Svg)
+            .expect("SVG artifact should exist");
+        assert!(svg.bytes.starts_with(b"<svg"));
+
+        let png = outcome
+            .artifacts
+            .iter()
+            .find(|artifact| artifact.format == OutputFormat::Png)
+            .expect("PNG artifact should exist");
+        assert!(png.bytes.starts_with(b"\x89PNG\r\n\x1a\n"));
     }
 }

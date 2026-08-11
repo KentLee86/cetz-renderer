@@ -18,6 +18,8 @@ HTTP API, or a pinned Git submodule.
 - SVG and PNG requested together are exported from one compiled Typst document.
 - Project source files are resolved on every request so edits are observed while
   reusable compiler state remains warm.
+- The binary includes Typst's default font set plus Noto Sans KR Regular. The
+  latter is available without system font discovery or an explicit font path.
 
 ## Measured reference
 
@@ -34,13 +36,28 @@ Eight concurrent warmed requests completed in 24.0 ms batch wall time, about
 with grids, hobby curves, and `cetz-core.wasm` took 527.9 ms in a cold one-shot
 release process.
 
+The Noto Sans KR addition was measured separately on the same Windows machine
+with the release binary and `examples/editor-export.typ`. These are single-run
+before/after observations, not a replacement for the reference benchmark above.
+
+| Font set | Binary size | Init | Compile | Export | Write | Total |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Typst defaults | 45,782,016 bytes | 6.01 ms | 54.46 ms | 1.26 ms | 1.42 ms | 63.34 ms |
+| Defaults + Noto Sans KR Regular | 50,430,976 bytes | 8.68 ms | 49.22 ms | 1.10 ms | 1.01 ms | 60.16 ms |
+
+Embedding the 4,644,748-byte font increased the stripped executable by
+4,648,960 bytes (4.43 MiB). Initialization increased by 2.67 ms in this sample;
+the other timing differences are normal single-run variation and should not be
+attributed to the font change.
+
 These values are workload- and machine-specific. JSON responses expose engine
 initialization or queue wait, compile, export, write, and total duration so each
 deployment can collect its own distribution.
 
 ## Why time is spent there
 
-- Cold compilation initializes embedded fonts, resolves package sources, loads
+- Cold compilation initializes embedded fonts, including Noto Sans KR Regular,
+  resolves package sources, loads
   CeTZ/WASM, evaluates Typst/CeTZ functions, and fills memoization caches.
 - A compiled executable removes Rust build time and external process startup, but
   cannot precompute document-dependent Typst/CeTZ evaluation.
