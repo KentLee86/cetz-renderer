@@ -13,8 +13,8 @@ The binary is `target/release/cetz-render.exe`.
 ## Single-file converter
 
 Each example ships with its Typst source plus rendered SVG and PNG outputs. Release
-packages include the complete `examples/` directory; missing outputs are
-generated automatically during packaging.
+packaging refreshes every output first, then includes the complete `examples/`
+directory in the archive.
 
 ### CeTZ editor export
 

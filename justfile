@@ -23,7 +23,7 @@ release-build target:
     cargo build --release --locked --target {{target}}
 
 package-windows version: (release-build "x86_64-pc-windows-msvc")
-    python scripts/render_examples.py --renderer 'target/x86_64-pc-windows-msvc/release/cetz-render.exe'
+    python scripts/render_examples.py --renderer 'target/x86_64-pc-windows-msvc/release/cetz-render.exe' --force
     if (Test-Path 'dist/cetz-render-v{{version}}-windows-x86_64') { Remove-Item -Recurse -Force 'dist/cetz-render-v{{version}}-windows-x86_64' }
     if (Test-Path 'dist/cetz-render-v{{version}}-windows-x86_64.zip') { Remove-Item -Force 'dist/cetz-render-v{{version}}-windows-x86_64.zip' }
     New-Item -ItemType Directory -Force 'dist/cetz-render-v{{version}}-windows-x86_64' | Out-Null
@@ -33,7 +33,7 @@ package-windows version: (release-build "x86_64-pc-windows-msvc")
     Compress-Archive -Path 'dist/cetz-render-v{{version}}-windows-x86_64/*' -DestinationPath 'dist/cetz-render-v{{version}}-windows-x86_64.zip'
 
 package-linux version: (release-build "x86_64-unknown-linux-gnu")
-    python scripts/render_examples.py --renderer 'target/x86_64-unknown-linux-gnu/release/cetz-render'
+    python scripts/render_examples.py --renderer 'target/x86_64-unknown-linux-gnu/release/cetz-render' --force
     rm -rf 'dist/cetz-render-v{{version}}-linux-x86_64'
     rm -f 'dist/cetz-render-v{{version}}-linux-x86_64.tar.gz'
     mkdir -p 'dist/cetz-render-v{{version}}-linux-x86_64'

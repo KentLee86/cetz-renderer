@@ -26,8 +26,8 @@ just package-windows 0.1.0
 `just package-all-local 0.1.0` builds Windows natively and Linux/amd64 in the
 local Docker Linux engine, then creates both archives under `dist/`. This is the
 default release path and keeps compilation on the current computer. Packaging
-renders any missing example SVG/PNG outputs and includes the Typst sources and
-previews under `examples/` in both archives.
+refreshes every example SVG/PNG output before archiving and includes the Typst
+sources and previews under `examples/` in both archives.
 
 From a clean, committed default branch, `just release-tag 0.1.0` verifies the
 version, runs the full gate, creates `v0.1.0`, and atomically pushes the branch
