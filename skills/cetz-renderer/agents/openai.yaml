@@ -1,0 +1,4 @@
+interface:
+  display_name: "CeTZ Renderer Maintainer"
+  short_description: "Build and validate the native CeTZ renderer"
+  default_prompt: "Use $cetz-renderer to implement and verify this renderer change."
