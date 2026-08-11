@@ -132,24 +132,14 @@
 
 #command-card(
   "SET_BRIGHTNESS",
-  "CMD 0x10",
+  0x10,
   [LED 전체 밝기 설정],
-  (
-    (value: "AA", label: "SOF", role: "sof"),
-    (value: "03", label: "LEN", role: "length"),
-    (value: "10", label: "CMD", role: "command"),
-    (value: "01", label: "SEQ", role: "sequence"),
-    (value: "64", label: "밝기 100", role: "payload"),
-    (value: "76", label: "CHK", role: "checksum"),
-  ),
-  (
-    (value: "AA", label: "SOF", role: "sof"),
-    (value: "03", label: "LEN", role: "length"),
-    (value: "90", label: "RSP CMD", role: "command"),
-    (value: "01", label: "SEQ", role: "sequence"),
-    (value: "00", label: "STATUS OK", role: "success"),
-    (value: "92", label: "CHK", role: "checksum"),
-  ),
+  (sequence: 0x01, data: (
+    (value: 100, label: "밝기 100"),
+  )),
+  (data: (
+    (value: 0x00, label: "STATUS OK", role: "success"),
+  )),
   (
     (name: "brightness", size: "1 B", range: "0–100", description: "0은 소등, 100은 최대 밝기"),
     (name: "status", size: "1 B", range: "0x00–0x02", description: "응답 처리 결과 코드"),
@@ -161,25 +151,14 @@
 
 #command-card(
   "GET_STATUS",
-  "CMD 0x20",
+  0x20,
   [전원·밝기·온도 상태 조회],
-  (
-    (value: "AA", label: "SOF", role: "sof"),
-    (value: "02", label: "LEN", role: "length"),
-    (value: "20", label: "CMD", role: "command"),
-    (value: "02", label: "SEQ", role: "sequence"),
-    (value: "20", label: "CHK", role: "checksum"),
-  ),
-  (
-    (value: "AA", label: "SOF", role: "sof"),
-    (value: "05", label: "LEN", role: "length"),
-    (value: "A0", label: "RSP CMD", role: "command"),
-    (value: "02", label: "SEQ", role: "sequence"),
-    (value: "01", label: "전원 ON", role: "success"),
-    (value: "64", label: "밝기 100", role: "payload"),
-    (value: "2A", label: "온도 42°C", role: "payload"),
-    (value: "E8", label: "CHK", role: "checksum"),
-  ),
+  (sequence: 0x02, data: ()),
+  (data: (
+    (value: 0x01, label: "전원 ON", role: "success"),
+    (value: 100, label: "밝기 100"),
+    (value: 42, label: "온도 42°C"),
+  )),
   (
     (name: "power", size: "1 B", range: "0 / 1", description: "0: OFF, 1: ON"),
     (name: "brightness", size: "1 B", range: "0–100", description: "현재 적용 중인 밝기"),

@@ -9,8 +9,9 @@ check:
     cargo clippy --all-targets -- -D warnings
     cargo test
 
-render-card:
-    cargo run --release -- render --root . --format both --output-dir rendered-rs --json examples/company-risk-card/company-risk-card.typ
+render-example example:
+    cargo build --release --locked
+    python scripts/render_examples.py --force --example "{{example}}"
 
 render-examples:
     cargo build --release --locked

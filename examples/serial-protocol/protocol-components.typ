@@ -46,6 +46,48 @@
   )
 ]
 
+#let hex-byte(value) = {
+  assert(value >= 0 and value <= 0xff, message: "packet byte must be in 0x00..0xFF")
+  let digits = str(value, base: 16)
+    .replace("a", "A")
+    .replace("b", "B")
+    .replace("c", "C")
+    .replace("d", "D")
+    .replace("e", "E")
+    .replace("f", "F")
+  if digits.len() == 1 { "0" + digits } else { digits }
+}
+
+#let xor-checksum(bytes) = bytes.fold(0, (checksum, byte) => checksum.bit-xor(byte))
+
+#let build-packet(command, sequence, data, response: false) = {
+  assert(command >= 0 and command <= 0x7f, message: "command must be in 0x00..0x7F")
+  assert(sequence >= 0 and sequence <= 0xff, message: "sequence must be in 0x00..0xFF")
+  assert(data.len() <= 0xfd, message: "packet data is too long")
+  let _ = data.map(item => assert(
+    item.value >= 0 and item.value <= 0xff,
+    message: "packet data byte must be in 0x00..0xFF",
+  ))
+
+  let wire-command = if response { command.bit-or(0x80) } else { command }
+  let length = 2 + data.len()
+  let checksum = xor-checksum((length, wire-command, sequence) + data.map(item => item.value))
+  let command-label = if response { "RSP CMD" } else { "CMD" }
+
+  (
+    (value: hex-byte(0xaa), label: "SOF", role: "sof"),
+    (value: hex-byte(length), label: "LEN", role: "length"),
+    (value: hex-byte(wire-command), label: command-label, role: "command"),
+    (value: hex-byte(sequence), label: "SEQ", role: "sequence"),
+  ) + data.map(item => (
+    value: hex-byte(item.value),
+    label: item.label,
+    role: item.at("role", default: "payload"),
+  )) + (
+    (value: hex-byte(checksum), label: "CHK", role: "checksum"),
+  )
+}
+
 #let packet-frame(title, fields, direction: none) = block(
   width: 100%,
   inset: 8pt,
@@ -153,12 +195,20 @@
       inset: (x: 7pt, y: 3pt),
       radius: 3pt,
       fill: blue,
-      text(size: 8pt, weight: "bold", fill: white, code),
+      text(size: 8pt, weight: "bold", fill: white, "CMD 0x" + hex-byte(code)),
     ),
   )
   #v(4pt)
-  #packet-frame("요청 패킷", request, direction: "HOST → DEVICE")
-  #packet-frame("정상 응답", response, direction: "DEVICE → HOST")
+  #packet-frame(
+    "요청 패킷",
+    build-packet(code, request.sequence, request.data),
+    direction: "HOST → DEVICE",
+  )
+  #packet-frame(
+    "정상 응답",
+    build-packet(code, request.sequence, response.data, response: true),
+    direction: "DEVICE → HOST",
+  )
   #parameter-table(parameters)
   #if note != none {
     v(5pt)

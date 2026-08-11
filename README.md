@@ -14,19 +14,22 @@ The binary is `target/release/cetz-render.exe`.
 
 Each example ships with its Typst source plus rendered SVG, PNG, and PDF outputs. Release
 packaging refreshes every output first, then includes the complete `examples/`
-directory in the archive.
+directory in the archive. Examples follow `examples/NAME/NAME.typ`; the render
+script discovers these folders automatically, so adding an example does not
+require editing the justfile. Use `just render-example NAME` for one example or
+`just render-examples` for all examples.
 
 ### CeTZ editor export
 
-[Typst source](examples/editor-export.typ) · [SVG output](examples/editor-export.svg) · [PNG output](examples/editor-export.png) · [PDF output](examples/editor-export.pdf)
+[Typst source](examples/editor-export/editor-export.typ) · [SVG output](examples/editor-export/editor-export.svg) · [PNG output](examples/editor-export/editor-export.png) · [PDF output](examples/editor-export/editor-export.pdf)
 
-<p><img src="examples/editor-export.png" alt="CeTZ editor export preview" width="620"></p>
+<p><img src="examples/editor-export/editor-export.png" alt="CeTZ editor export preview" width="620"></p>
 
 ```powershell
 # SVG
 target/release/cetz-render.exe render `
   --root . `
-  examples/editor-export.typ
+  examples/editor-export/editor-export.typ
 
 # SVG, PNG, and PDF from one Typst compilation
 target/release/cetz-render.exe render `
@@ -34,7 +37,7 @@ target/release/cetz-render.exe render `
   --format all `
   --output-dir rendered-rs `
   --json `
-  examples/editor-export.typ
+  examples/editor-export/editor-export.typ
 
 # Local CeTZ checkout import
 target/release/cetz-render.exe render `
@@ -85,7 +88,8 @@ target/release/cetz-render.exe render `
 
 The two-page serial protocol example demonstrates a reusable Typst component
 module for packet frames, command cards, parameter tables, and callouts. It
-renders a Korean UART datasheet without system fonts:
+derives SOF, LEN, response CMD, and XOR checksum bytes from command-specific
+data, then renders a Korean UART datasheet without system fonts:
 
 [Typst source](examples/serial-protocol/serial-protocol.typ) ·
 [Component source](examples/serial-protocol/protocol-components.typ) ·
@@ -111,16 +115,16 @@ target/release/cetz-render.exe render `
 The front-panel example models a UV meter with a segmented LCD and five tactile
 buttons:
 
-[Typst source](examples/uv-meter-front.typ) · [SVG output](examples/uv-meter-front.svg) · [PNG output](examples/uv-meter-front.png) · [PDF output](examples/uv-meter-front.pdf)
+[Typst source](examples/uv-meter-front/uv-meter-front.typ) · [SVG output](examples/uv-meter-front/uv-meter-front.svg) · [PNG output](examples/uv-meter-front/uv-meter-front.png) · [PDF output](examples/uv-meter-front/uv-meter-front.pdf)
 
-<p><img src="examples/uv-meter-front.png" alt="UV meter front-panel preview" width="420"></p>
+<p><img src="examples/uv-meter-front/uv-meter-front.png" alt="UV meter front-panel preview" width="420"></p>
 
 ```powershell
 target/release/cetz-render.exe render `
   --root . `
   --format all `
   --output-dir rendered-rs `
-  examples/uv-meter-front.typ
+  examples/uv-meter-front/uv-meter-front.typ
 ```
 
 ### LCD key deck front view
@@ -128,16 +132,16 @@ target/release/cetz-render.exe render `
 A second front-view device example reconstructs a 3 x 5 LCD key deck with a
 narrow system-status display from a physical reference:
 
-[Typst source](examples/monstar-deck-front.typ) · [SVG output](examples/monstar-deck-front.svg) · [PNG output](examples/monstar-deck-front.png) · [PDF output](examples/monstar-deck-front.pdf)
+[Typst source](examples/monstar-deck-front/monstar-deck-front.typ) · [SVG output](examples/monstar-deck-front/monstar-deck-front.svg) · [PNG output](examples/monstar-deck-front/monstar-deck-front.png) · [PDF output](examples/monstar-deck-front/monstar-deck-front.pdf)
 
-<p><img src="examples/monstar-deck-front.png" alt="LCD key deck front-view preview" width="620"></p>
+<p><img src="examples/monstar-deck-front/monstar-deck-front.png" alt="LCD key deck front-view preview" width="620"></p>
 
 ```powershell
 target/release/cetz-render.exe render `
   --root . `
   --format all `
   --output-dir rendered-rs `
-  examples/monstar-deck-front.typ
+  examples/monstar-deck-front/monstar-deck-front.typ
 ```
 
 ### LCD key deck isometric view
@@ -145,16 +149,16 @@ target/release/cetz-render.exe render `
 The same device is also available in a raised three-quarter perspective matched
 to the physical reference, with visible front and side surfaces:
 
-[Typst source](examples/monstar-deck-isometric.typ) · [SVG output](examples/monstar-deck-isometric.svg) · [PNG output](examples/monstar-deck-isometric.png) · [PDF output](examples/monstar-deck-isometric.pdf)
+[Typst source](examples/monstar-deck-isometric/monstar-deck-isometric.typ) · [SVG output](examples/monstar-deck-isometric/monstar-deck-isometric.svg) · [PNG output](examples/monstar-deck-isometric/monstar-deck-isometric.png) · [PDF output](examples/monstar-deck-isometric/monstar-deck-isometric.pdf)
 
-<p><img src="examples/monstar-deck-isometric.png" alt="LCD key deck isometric preview" width="620"></p>
+<p><img src="examples/monstar-deck-isometric/monstar-deck-isometric.png" alt="LCD key deck isometric preview" width="620"></p>
 
 ```powershell
 target/release/cetz-render.exe render `
   --root . `
   --format all `
   --output-dir rendered-rs `
-  examples/monstar-deck-isometric.typ
+  examples/monstar-deck-isometric/monstar-deck-isometric.typ
 ```
 
 Use `--format pdf` for PDF only, `--format both` for SVG and PNG, or
@@ -170,7 +174,7 @@ target/release/cetz-render.exe serve `
   --bind 127.0.0.1:7439 `
   --workers 8 `
   --queue-capacity 64 `
-  --warmup examples/editor-export.typ
+  --warmup examples/editor-export/editor-export.typ
 ```
 
 Health:
@@ -183,7 +187,7 @@ Render:
 
 ```powershell
 $body = @{
-  input = "examples/editor-export.typ"
+  input = "examples/editor-export/editor-export.typ"
   format = "all"
   ppi = 144
 } | ConvertTo-Json

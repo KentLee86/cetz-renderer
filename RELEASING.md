@@ -18,7 +18,7 @@ Install [just](https://github.com/casey/just), then run:
 
 ```powershell
 just check
-just render-card
+just render-example company-risk-card
 just render-examples
 just package-windows 0.1.0
 ```

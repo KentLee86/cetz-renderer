@@ -37,7 +37,7 @@ with grids, hobby curves, and `cetz-core.wasm` took 527.9 ms in a cold one-shot
 release process.
 
 The Noto Sans KR addition was measured separately on the same Windows machine
-with the release binary and `examples/editor-export.typ`. These are single-run
+with the release binary and `examples/editor-export/editor-export.typ`. These are single-run
 before/after observations, not a replacement for the reference benchmark above.
 
 | Font set | Binary size | Init | Compile | Export | Write | Total |

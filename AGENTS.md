@@ -47,7 +47,7 @@ Run the narrowest relevant checks, then the full local gate before committing:
 cargo fmt -- --check
 cargo clippy --all-targets -- -D warnings
 cargo test
-cargo run -- render --root . --format all --output-dir rendered-rs --json examples/editor-export.typ
+cargo run -- render --root . --format all --output-dir rendered-rs --json examples/editor-export/editor-export.typ
 ```
 
 Generated files belong in `target/`, `rendered-rs/`, or

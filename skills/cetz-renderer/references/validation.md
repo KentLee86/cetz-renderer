@@ -6,7 +6,7 @@ Run the narrow check first, then the complete gate:
 cargo fmt -- --check
 cargo clippy --all-targets -- -D warnings
 cargo test
-cargo run -- render --root . --format all --output-dir rendered-rs --json examples/editor-export.typ
+cargo run -- render --root . --format all --output-dir rendered-rs --json examples/editor-export/editor-export.typ
 ```
 
 ## Match evidence to the claim
@@ -26,7 +26,7 @@ Use this release command for measured one-shot runs:
 
 ```powershell
 cargo build --release
-target/release/cetz-render.exe render --root . --format all --output-dir rendered-rs --json examples/editor-export.typ
+target/release/cetz-render.exe render --root . --format all --output-dir rendered-rs --json examples/editor-export/editor-export.typ
 ```
 
 Do not present build duration as render duration. Treat a single timing sample

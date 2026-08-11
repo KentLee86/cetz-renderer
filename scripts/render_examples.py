@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render and verify the SVG/PNG outputs shipped with repository examples."""
+"""Discover, render, and verify the outputs shipped with repository examples."""
 
 from __future__ import annotations
 
@@ -7,68 +7,6 @@ import argparse
 import subprocess
 import sys
 from pathlib import Path
-
-
-EXAMPLES = (
-    (
-        Path("examples/editor-export.typ"),
-        (
-            Path("examples/editor-export.svg"),
-            Path("examples/editor-export.png"),
-            Path("examples/editor-export.pdf"),
-        ),
-    ),
-    (
-        Path("examples/embedded-noto/embedded-noto.typ"),
-        (
-            Path("examples/embedded-noto/embedded-noto.svg"),
-            Path("examples/embedded-noto/embedded-noto.png"),
-            Path("examples/embedded-noto/embedded-noto.pdf"),
-        ),
-    ),
-    (
-        Path("examples/company-risk-card/company-risk-card.typ"),
-        (
-            Path("examples/company-risk-card/company-risk-card.svg"),
-            Path("examples/company-risk-card/company-risk-card.png"),
-            Path("examples/company-risk-card/company-risk-card.pdf"),
-        ),
-    ),
-    (
-        Path("examples/serial-protocol/serial-protocol.typ"),
-        (
-            Path("examples/serial-protocol/serial-protocol-001.svg"),
-            Path("examples/serial-protocol/serial-protocol-001.png"),
-            Path("examples/serial-protocol/serial-protocol-002.svg"),
-            Path("examples/serial-protocol/serial-protocol-002.png"),
-            Path("examples/serial-protocol/serial-protocol.pdf"),
-        ),
-    ),
-    (
-        Path("examples/uv-meter-front.typ"),
-        (
-            Path("examples/uv-meter-front.svg"),
-            Path("examples/uv-meter-front.png"),
-            Path("examples/uv-meter-front.pdf"),
-        ),
-    ),
-    (
-        Path("examples/monstar-deck-front.typ"),
-        (
-            Path("examples/monstar-deck-front.svg"),
-            Path("examples/monstar-deck-front.png"),
-            Path("examples/monstar-deck-front.pdf"),
-        ),
-    ),
-    (
-        Path("examples/monstar-deck-isometric.typ"),
-        (
-            Path("examples/monstar-deck-isometric.svg"),
-            Path("examples/monstar-deck-isometric.png"),
-            Path("examples/monstar-deck-isometric.pdf"),
-        ),
-    ),
-)
 
 
 def default_renderer() -> Path:
@@ -89,21 +27,74 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="Refresh every preview instead of rendering only missing outputs",
     )
+    parser.add_argument(
+        "--example",
+        metavar="NAME",
+        help="Render only examples/NAME/NAME.typ",
+    )
+    parser.add_argument(
+        "--list",
+        action="store_true",
+        help="List automatically discovered example names and exit",
+    )
     return parser.parse_args()
+
+
+def discover_examples(root: Path) -> list[Path]:
+    examples_root = root / "examples"
+    root_sources = sorted(examples_root.glob("*.typ"))
+    if root_sources:
+        names = ", ".join(path.name for path in root_sources)
+        raise SystemExit(
+            f"examples must use examples/NAME/NAME.typ directories; found: {names}"
+        )
+
+    sources: list[Path] = []
+    for directory in sorted(examples_root.iterdir()):
+        if not directory.is_dir() or directory.name.startswith("."):
+            continue
+        source = directory / f"{directory.name}.typ"
+        if not source.is_file():
+            raise SystemExit(f"example entrypoint not found: {source.relative_to(root)}")
+        sources.append(source.relative_to(root))
+
+    if not sources:
+        raise SystemExit("no examples found under examples/NAME/NAME.typ")
+    return sources
+
+
+def outputs_present(directory: Path, stem: str) -> bool:
+    return (
+        (directory / f"{stem}.pdf").is_file()
+        and any(directory.glob(f"{stem}*.svg"))
+        and any(directory.glob(f"{stem}*.png"))
+    )
 
 
 def main() -> int:
     args = parse_args()
     root = Path(__file__).resolve().parents[1]
     renderer = args.renderer
+    sources = discover_examples(root)
+    if args.list:
+        for source in sources:
+            print(source.parent.name)
+        return 0
+
+    if args.example:
+        sources = [source for source in sources if source.parent.name == args.example]
+        if not sources:
+            available = ", ".join(source.parent.name for source in discover_examples(root))
+            raise SystemExit(f"unknown example '{args.example}'; available: {available}")
+
     if not renderer.is_absolute():
         renderer = root / renderer
     if not renderer.is_file():
         raise SystemExit(f"renderer not found: {renderer}")
 
-    for source, outputs in EXAMPLES:
-        absolute_outputs = tuple(root / output for output in outputs)
-        if not args.force and all(output.is_file() for output in absolute_outputs):
+    for source in sources:
+        output_directory = root / source.parent
+        if not args.force and outputs_present(output_directory, source.stem):
             print(f"preview present: {source}")
             continue
 
@@ -124,9 +115,8 @@ def main() -> int:
             check=True,
         )
 
-        missing = [str(output) for output in absolute_outputs if not output.is_file()]
-        if missing:
-            raise SystemExit(f"expected preview was not generated: {', '.join(missing)}")
+        if not outputs_present(output_directory, source.stem):
+            raise SystemExit(f"SVG, PNG, or PDF output was not generated for: {source}")
 
     return 0
 
