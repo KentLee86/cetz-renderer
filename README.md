@@ -20,9 +20,10 @@ The examples cover more than basic shapes:
 | --- | --- |
 | [`editor-export.typ`](examples/editor-export/editor-export.typ) | Named shapes, connectors, rotation, and editor-generated CeTZ source |
 | [`embedded-noto.typ`](examples/embedded-noto/embedded-noto.typ) | Korean, English, numbers, and the embedded Noto Sans KR font |
+| [`korean-business-forms.typ`](examples/korean-business-forms/korean-business-forms.typ) | A two-page Korean quotation and transaction statement with itemized totals and VAT |
 | [`company-risk-card.typ`](examples/company-risk-card/company-risk-card.typ) | Report cards, icons, score rings, badges, and structured information panels |
 | [`ddr3l-power-domain.typ`](examples/ddr3l-power-domain/ddr3l-power-domain.typ) | Dense technical diagrams, package pins, circuit symbols, and aligned annotations |
-| [`serial-protocol.typ`](examples/serial-protocol/serial-protocol.typ) | Reusable packet components and a two-page Korean UART specification |
+| [`serial-protocol.typ`](examples/serial-protocol/serial-protocol.typ) | Reusable packet components and a nine-page Korean UART specification; the README previews pages 1-2 |
 | [`uv-meter-front.typ`](examples/uv-meter-front/uv-meter-front.typ) | Industrial instrument panels, segmented LCDs, labels, and tactile controls |
 | [`monstar-deck-front.typ`](examples/monstar-deck-front/monstar-deck-front.typ) | Product front views, display grids, bezels, and status interfaces |
 | [`monstar-deck-isometric.typ`](examples/monstar-deck-isometric/monstar-deck-isometric.typ) | Raised three-quarter product illustrations with visible front and side surfaces |
@@ -142,12 +143,37 @@ target/release/cetz-render.exe render `
   examples/company-risk-card/company-risk-card.typ
 ```
 
+### Korean quotation and transaction statement
+
+This two-page A4 example combines a Korean quotation and transaction statement.
+It exercises company-information panels, itemized tables, VAT summaries, payment
+conditions, balances, and custom vector logo and seal assets using only the embedded font:
+
+[Typst source](examples/korean-business-forms/korean-business-forms.typ) ·
+[Page 1 SVG](examples/korean-business-forms/korean-business-forms-001.svg) ·
+[Page 2 SVG](examples/korean-business-forms/korean-business-forms-002.svg) ·
+[PDF output](examples/korean-business-forms/korean-business-forms.pdf)
+
+<p>
+  <img src="examples/korean-business-forms/korean-business-forms-001.png" alt="Korean quotation preview" width="390">
+  <img src="examples/korean-business-forms/korean-business-forms-002.png" alt="Korean transaction statement preview" width="390">
+</p>
+
+```powershell
+target/debug/cetz-render.exe render `
+  --root . `
+  --format all `
+  --output-dir rendered-rs `
+  examples/korean-business-forms/korean-business-forms.typ
+```
+
 ### Serial protocol specification
 
-The two-page serial protocol example demonstrates a reusable Typst component
+The nine-page serial protocol example demonstrates a reusable Typst component
 module for packet frames, command cards, parameter tables, and callouts. It
 derives SOF, LEN, response CMD, and XOR checksum bytes from command-specific
-data, then renders a Korean UART datasheet without system fonts:
+data, then renders a Korean UART datasheet without system fonts. The README
+preview intentionally shows only the first two pages:
 
 [Typst source](examples/serial-protocol/serial-protocol.typ) ·
 [Component source](examples/serial-protocol/protocol-components.typ) ·

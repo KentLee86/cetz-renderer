@@ -19,9 +19,10 @@ SVG 내보내기, PNG 래스터화, PDF 내보내기가 모두 프로세스 내�
 | --- | --- |
 | [`editor-export.typ`](examples/editor-export/editor-export.typ) | 이름이 지정된 도형, 연결선, 회전, 편집기에서 생성한 CeTZ 소스 |
 | [`embedded-noto.typ`](examples/embedded-noto/embedded-noto.typ) | 한글·영문·숫자와 내장 Noto Sans KR 글꼴 |
+| [`korean-business-forms.typ`](examples/korean-business-forms/korean-business-forms.typ) | 품목별 합계와 부가세를 담은 2쪽 분량의 한글 견적서·거래명세서 |
 | [`company-risk-card.typ`](examples/company-risk-card/company-risk-card.typ) | 보고서 카드, 아이콘, 점수 원형 차트, 배지, 구조화된 정보 패널 |
 | [`ddr3l-power-domain.typ`](examples/ddr3l-power-domain/ddr3l-power-domain.typ) | 고밀도 기술 다이어그램, 패키지 핀, 회로 기호, 정렬된 주석 |
-| [`serial-protocol.typ`](examples/serial-protocol/serial-protocol.typ) | 재사용 가능한 패킷 컴포넌트와 2쪽 분량의 한글 UART 규격서 |
+| [`serial-protocol.typ`](examples/serial-protocol/serial-protocol.typ) | 재사용 가능한 패킷 컴포넌트와 9쪽 분량의 한글 UART 규격서; README에는 1-2쪽만 미리보기로 표시 |
 | [`uv-meter-front.typ`](examples/uv-meter-front/uv-meter-front.typ) | 산업용 계측기 패널, 세그먼트 LCD, 라벨, 물리 버튼 |
 | [`monstar-deck-front.typ`](examples/monstar-deck-front/monstar-deck-front.typ) | 제품 정면도, 디스플레이 격자, 베젤, 상태 인터페이스 |
 | [`monstar-deck-isometric.typ`](examples/monstar-deck-isometric/monstar-deck-isometric.typ) | 전면과 측면이 함께 보이는 입체적인 3/4 시점 제품 일러스트 |
@@ -140,11 +141,36 @@ target/release/cetz-render.exe render `
   examples/company-risk-card/company-risk-card.typ
 ```
 
+### 한글 견적서와 거래명세서
+
+한글 견적서와 거래명세서를 A4 2쪽으로 구성한 예제입니다. 내장 글꼴만으로
+회사 정보 패널, 품목별 표, 부가세 요약, 결제 조건, 잔액, 사용자 정의 벡터
+로고와 직인까지 표현합니다.
+
+[Typst 소스](examples/korean-business-forms/korean-business-forms.typ) ·
+[1쪽 SVG](examples/korean-business-forms/korean-business-forms-001.svg) ·
+[2쪽 SVG](examples/korean-business-forms/korean-business-forms-002.svg) ·
+[PDF 결과](examples/korean-business-forms/korean-business-forms.pdf)
+
+<p>
+  <img src="examples/korean-business-forms/korean-business-forms-001.png" alt="한글 견적서 미리보기" width="390">
+  <img src="examples/korean-business-forms/korean-business-forms-002.png" alt="한글 거래명세서 미리보기" width="390">
+</p>
+
+```powershell
+target/debug/cetz-render.exe render `
+  --root . `
+  --format all `
+  --output-dir rendered-rs `
+  examples/korean-business-forms/korean-business-forms.typ
+```
+
 ### 시리얼 프로토콜 규격서
 
-2쪽 분량의 이 예제는 패킷 프레임, 명령 카드, 파라미터 표, 안내 상자를 만드는
+9쪽 분량의 이 예제는 패킷 프레임, 명령 카드, 파라미터 표, 안내 상자를 만드는
 재사용 가능한 Typst 컴포넌트를 보여 줍니다. 명령별 데이터에서 SOF, LEN, 응답
 CMD, XOR 체크섬 바이트를 산출하며 시스템 글꼴 없이 한글 UART 규격서를 렌더링합니다.
+README 미리보기에는 첫 2페이지만 표시합니다.
 
 [Typst 소스](examples/serial-protocol/serial-protocol.typ) ·
 [컴포넌트 소스](examples/serial-protocol/protocol-components.typ) ·
