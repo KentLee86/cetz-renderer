@@ -71,6 +71,9 @@ struct ServeArgs {
     /// HTTP listen address.
     #[arg(long, default_value = "127.0.0.1:7439")]
     bind: SocketAddr,
+    /// Override the listen port. Reads PASEO_PORT for managed workspace services.
+    #[arg(long, env = "PASEO_PORT")]
+    port: Option<u16>,
     /// Directory used for per-job artifacts.
     #[arg(long, default_value = "rendered-rs-daemon")]
     output_root: PathBuf,
@@ -195,10 +198,14 @@ async fn main() -> Result<()> {
                     .with_context(|| format!("failed to warm up with {}", input.display()))?;
                 tracing::info!(elapsed_ms = millis(started.elapsed()), input = %input.display(), "renderer warm-up complete");
             }
+            let mut bind = args.bind;
+            if let Some(port) = args.port {
+                bind.set_port(port);
+            }
             server::serve(
                 renderer,
                 ServerConfig {
-                    bind: args.bind,
+                    bind,
                     output_root: args.output_root,
                     workers: args.workers,
                     queue_capacity: args.queue_capacity,

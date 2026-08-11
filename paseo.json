@@ -1,0 +1,20 @@
+{
+  "scripts": {
+    "check": {
+      "command": "cargo check"
+    },
+    "test": {
+      "command": "cargo test"
+    },
+    "clippy": {
+      "command": "cargo clippy --all-targets -- -D warnings"
+    },
+    "render-example": {
+      "command": "cargo run --release -- render --root . --format both --output-dir rendered-rs --json examples/editor-export.typ"
+    },
+    "daemon": {
+      "type": "service",
+      "command": "cargo run --release -- serve --root . --output-root rendered-rs-daemon --workers 8 --queue-capacity 64 --warmup examples/editor-export.typ"
+    }
+  }
+}

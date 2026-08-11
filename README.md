@@ -90,3 +90,18 @@ source back into the application repository.
 
 See `docs/ARCHITECTURE_AND_PERFORMANCE.md` for component boundaries, measured
 timings, and the rationale for the daemon architecture.
+
+## Development
+
+Read `AGENTS.md` first when working with an AI coding agent. It routes repository
+knowledge, commands, invariants, and the role definitions in `docs/PERSONA.md`.
+
+```powershell
+cargo fmt -- --check
+cargo clippy --all-targets -- -D warnings
+cargo test
+```
+
+Paseo users can run the same checks or start the daemon from the workspace
+Scripts panel. The service receives its assigned port through `PASEO_PORT`; an
+explicit `--port` or `--bind` remains available outside Paseo.
