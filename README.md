@@ -1,5 +1,7 @@
 # CeTZ Renderer
 
+[한국어](README.ko.md)
+
 CeTZ Renderer turns Typst and CeTZ documents into production-quality SVG and
 high-resolution PNG and PDF. Use it for technical diagrams, hardware front panels,
 embedded UI mockups, report graphics, product illustrations, and other visuals
@@ -279,6 +281,10 @@ timings, and the rationale for the daemon architecture.
 
 Read `AGENTS.md` first when working with an AI coding agent. It routes repository
 knowledge, commands, invariants, and the role definitions in `docs/PERSONA.md`.
+
+After changing this English README, run `just sync-readme-ko`. It uses
+`codex exec` to inspect the Git changes and update only `README.ko.md` with
+natural Korean while preserving commands, paths, links, and technical meaning.
 
 ### Agent skill
 
