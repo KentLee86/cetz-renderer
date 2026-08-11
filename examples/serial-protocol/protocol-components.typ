@@ -104,7 +104,7 @@
   )
 }
 
-#let packet-frame(title, fields, direction: none) = block(
+#let packet-frame(title, fields, direction: none, show-bytes: false) = block(
   width: 100%,
   inset: 8pt,
   radius: 6pt,
@@ -157,6 +157,21 @@
         )
         if target == none { cell } else { link(target, cell) }
       }),
+    )
+  }
+  #if show-bytes {
+    v(5pt)
+    block(
+      width: 100%,
+      inset: (x: 7pt, y: 4pt),
+      radius: 3pt,
+      fill: paper-blue,
+      text(
+        size: 10pt,
+        weight: "bold",
+        fill: ink,
+        fields.map(field => field.value).join(" "),
+      ),
     )
   }
 ]
@@ -281,11 +296,13 @@
     "요청 패킷",
     build-packet(code, request.sequence, request.data),
     direction: "HOST → DEVICE",
+    show-bytes: true,
   )
   #packet-frame(
     "정상 응답",
     build-packet(code, request.sequence, response.data, response: true),
     direction: "DEVICE → HOST",
+    show-bytes: true,
   )
   #parameter-table(parameters)
   #if note != none {
