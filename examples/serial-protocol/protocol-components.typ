@@ -21,6 +21,21 @@
   else { muted }
 }
 
+#let breakable-identifier(value, limit: 32) = {
+  let lines = ()
+  let current = ""
+  for part in value.split("_") {
+    let candidate = if current == "" { part } else { current + "_" + part }
+    if current != "" and candidate.len() > limit {
+      lines = lines + (current,)
+      current = part
+    } else {
+      current = candidate
+    }
+  }
+  (lines + (current,)).join("\n")
+}
+
 #let section-title(number, title, subtitle: none) = block(
   width: 100%,
   below: 7pt,
@@ -34,13 +49,13 @@
       height: 24pt,
       radius: 5pt,
       fill: blue,
-      align(center + horizon, text(size: 9pt, weight: "bold", fill: white, number)),
+      align(center + horizon, text(size: 12pt, weight: "bold", fill: white, number)),
     ),
     [
-      #text(size: 15pt, weight: "bold", fill: ink, title)
+      #text(size: 18pt, weight: "bold", fill: ink, title)
       #if subtitle != none {
         linebreak()
-        text(size: 8pt, fill: muted, subtitle)
+        text(size: 11pt, fill: muted, subtitle)
       }
     ],
   )
@@ -75,16 +90,17 @@
   let command-label = if response { "RSP CMD" } else { "CMD" }
 
   (
-    (value: hex-byte(0xaa), label: "SOF", role: "sof"),
-    (value: hex-byte(length), label: "LEN", role: "length"),
-    (value: hex-byte(wire-command), label: command-label, role: "command"),
-    (value: hex-byte(sequence), label: "SEQ", role: "sequence"),
+    (value: hex-byte(0xaa), label: "SOF", role: "sof", target: <field-sof>),
+    (value: hex-byte(length), label: "LEN", role: "length", target: <field-len>),
+    (value: hex-byte(wire-command), label: command-label, role: "command", target: <field-cmd>),
+    (value: hex-byte(sequence), label: "SEQ", role: "sequence", target: <field-seq>),
   ) + data.map(item => (
     value: hex-byte(item.value),
     label: item.label,
     role: item.at("role", default: "payload"),
+    target: item.at("target", default: none),
   )) + (
-    (value: hex-byte(checksum), label: "CHK", role: "checksum"),
+    (value: hex-byte(checksum), label: "CHK", role: "checksum", target: <field-chk>),
   )
 }
 
@@ -100,37 +116,94 @@
   #grid(
     columns: (1fr, auto),
     align: (left + horizon, right + horizon),
-    text(size: 8.5pt, weight: "bold", fill: ink, title),
+    text(size: 11pt, weight: "bold", fill: ink, title),
     if direction == none { [] } else {
       box(
         inset: (x: 6pt, y: 2pt),
         radius: 10pt,
         fill: rgb("#e7f1fb"),
-        text(size: 6.8pt, weight: "bold", fill: blue, direction),
+        text(size: 10pt, weight: "bold", fill: blue, direction),
       )
     },
   )
   #v(5pt)
-  #grid(
-    columns: (1fr,) * fields.len(),
-    gutter: 2pt,
-    ..fields.map(field => {
-      let color = role-color(field.role)
-      box(
-        width: 100%,
-        inset: (x: 2pt, y: 5pt),
-        radius: 3pt,
-        fill: color.lighten(82%),
-        stroke: 0.7pt + color.lighten(25%),
-        align(center)[
-          #text(size: 10pt, weight: "bold", fill: color, field.value)
-          #linebreak()
-          #text(size: 5.8pt, fill: muted, field.label)
-        ],
-      )
-    }),
-  )
+  #let column-count = calc.min(6, fields.len())
+  #for start in range(0, fields.len(), step: 6) {
+    if start > 0 { v(3pt) }
+    let row = fields.slice(start, calc.min(start + 6, fields.len()))
+    grid(
+      columns: (1fr,) * column-count,
+      gutter: 2pt,
+      ..row.map(field => {
+        let color = role-color(field.role)
+        let target = field.at("target", default: none)
+        let display-label = field.label.replace(" · ", "\n")
+        let cell = box(
+          width: 100%,
+          height: 52pt,
+          inset: (x: 2pt, y: 5pt),
+          radius: 3pt,
+          fill: color.lighten(82%),
+          stroke: 0.7pt + color.lighten(25%),
+          align(center + horizon)[
+            #text(size: 14pt, weight: "bold", fill: color, field.value)
+            #linebreak()
+            #if target == none {
+              text(size: 10pt, fill: muted, display-label)
+            } else {
+              underline(text(size: 10pt, fill: muted, display-label))
+            }
+          ],
+        )
+        if target == none { cell } else { link(target, cell) }
+      }),
+    )
+  }
 ]
+
+#let field-declaration(field) = block(
+  width: 100%,
+  inset: 9pt,
+  radius: 5pt,
+  fill: white,
+  stroke: 0.7pt + line,
+  breakable: false,
+)[
+  #grid(
+    columns: (1fr, auto),
+    align: (left + horizon, right + horizon),
+    [
+      #text(size: 14pt, weight: "bold", fill: role-color(field.role), field.name)
+      #h(5pt)
+      #text(size: 10pt, fill: muted, field.long-name)
+    ],
+    box(
+      inset: (x: 6pt, y: 2pt),
+      radius: 3pt,
+      fill: role-color(field.role).lighten(86%),
+      text(size: 10pt, weight: "bold", fill: role-color(field.role), field.size),
+    ),
+  )
+  #v(4pt)
+  #grid(
+    columns: (42pt, 1fr),
+    row-gutter: 2pt,
+    text(size: 10pt, weight: "bold", fill: muted)[범위],
+    text(size: 10pt, fill: blue, field.range),
+    text(size: 10pt, weight: "bold", fill: muted)[설명],
+    text(size: 10pt, fill: ink, field.description),
+  )
+  #v(4pt)
+  #link(<common-frame>)[#text(size: 10pt, fill: blue)[← 공통 프레임으로 돌아가기]]
+]
+
+#let parameter-row(field) = (
+  name: field.at("table-name", default: field.name),
+  size: field.size,
+  range: field.range,
+  description: field.description,
+  target: field.target,
+)
 
 #let parameter-table(rows) = table(
   columns: (22%, 14%, 20%, 44%),
@@ -139,17 +212,22 @@
   fill: (x, y) => if y == 0 { rgb("#e8f1fa") } else if calc.rem(y, 2) == 0 { rgb("#f8fafc") } else { white },
   align: (left + horizon, center + horizon, center + horizon, left + horizon),
   table.header(
-    text(size: 7pt, weight: "bold", fill: ink)[필드],
-    text(size: 7pt, weight: "bold", fill: ink)[크기],
-    text(size: 7pt, weight: "bold", fill: ink)[범위],
-    text(size: 7pt, weight: "bold", fill: ink)[설명],
+    text(size: 10pt, weight: "bold", fill: ink)[필드],
+    text(size: 10pt, weight: "bold", fill: ink)[크기],
+    text(size: 10pt, weight: "bold", fill: ink)[범위],
+    text(size: 10pt, weight: "bold", fill: ink)[설명],
   ),
-  ..rows.map(row => (
-    text(size: 7pt, weight: "bold", fill: ink, row.name),
-    text(size: 7pt, fill: muted, row.size),
-    text(size: 7pt, fill: blue, row.range),
-    text(size: 7pt, fill: muted, row.description),
-  )).flatten(),
+  ..rows.map(row => {
+    let target = row.at("target", default: none)
+    let name = text(size: 10pt, weight: "bold", fill: ink, row.name)
+    let linked-name = if target == none { name } else { link(target, underline(name)) }
+    (
+      linked-name,
+      text(size: 10pt, fill: muted, row.size),
+      text(size: 10pt, fill: blue, row.range),
+      text(size: 10pt, fill: muted, row.description),
+    )
+  }).flatten(),
 )
 
 #let note-box(title, body, tone: "info") = {
@@ -161,9 +239,9 @@
     fill: color.lighten(90%),
     stroke: (left: 2.2pt + color),
   )[
-    #text(size: 7.5pt, weight: "bold", fill: color, title)
+    #text(size: 10.5pt, weight: "bold", fill: color, title)
     #h(5pt)
-    #text(size: 7.2pt, fill: ink, body)
+    #text(size: 10pt, fill: ink, body)
   ]
 }
 
@@ -187,15 +265,15 @@
     columns: (1fr, auto),
     align: (left + horizon, right + horizon),
     [
-      #text(size: 12pt, weight: "bold", fill: ink, name)
-      #h(5pt)
-      #text(size: 7.5pt, fill: muted, summary)
+      #text(size: 16pt, weight: "bold", fill: ink, breakable-identifier(name))
+      #linebreak()
+      #text(size: 10.5pt, fill: muted, summary)
     ],
     box(
       inset: (x: 7pt, y: 3pt),
       radius: 3pt,
       fill: blue,
-      text(size: 8pt, weight: "bold", fill: white, "CMD 0x" + hex-byte(code)),
+      text(size: 11pt, weight: "bold", fill: white, "CMD 0x" + hex-byte(code)),
     ),
   )
   #v(4pt)
