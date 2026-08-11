@@ -25,12 +25,13 @@ pub struct EngineConfig {
 pub enum OutputFormat {
     Svg,
     Png,
+    Pdf,
 }
 
 #[derive(Debug)]
 pub struct Artifact {
     pub format: OutputFormat,
-    pub page: usize,
+    pub page: Option<usize>,
     pub file_name: String,
     pub bytes: Vec<u8>,
 }
@@ -47,7 +48,8 @@ pub struct RenderOutcome {
 #[derive(Debug, Serialize)]
 pub struct WrittenArtifact {
     pub format: OutputFormat,
-    pub page: usize,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub page: Option<usize>,
     pub path: PathBuf,
     pub bytes: usize,
 }
@@ -154,13 +156,21 @@ impl Renderer {
             .and_then(|value| value.to_str())
             .context("input has no valid UTF-8 file stem")?;
         let many_pages = document.pages.len() > 1;
-        let mut artifacts = Vec::with_capacity(document.pages.len() * formats.len());
+        let page_format_count = formats
+            .iter()
+            .filter(|format| **format != OutputFormat::Pdf)
+            .count();
+        let mut artifacts = Vec::with_capacity(
+            document.pages.len() * page_format_count
+                + usize::from(formats.contains(&OutputFormat::Pdf)),
+        );
         for (index, page) in document.pages.iter().enumerate() {
             let page_number = index + 1;
             for format in formats {
                 let extension = match format {
                     OutputFormat::Svg => "svg",
                     OutputFormat::Png => "png",
+                    OutputFormat::Pdf => continue,
                 };
                 let file_name = if many_pages {
                     format!("{stem}-{page_number:03}.{extension}")
@@ -172,14 +182,26 @@ impl Renderer {
                     OutputFormat::Png => typst_render::render(page, ppi / 72.0)
                         .encode_png()
                         .context("failed to encode PNG")?,
+                    OutputFormat::Pdf => unreachable!("PDF is exported as one document"),
                 };
                 artifacts.push(Artifact {
                     format: *format,
-                    page: page_number,
+                    page: Some(page_number),
                     file_name,
                     bytes,
                 });
             }
+        }
+
+        if formats.contains(&OutputFormat::Pdf) {
+            let bytes = typst_pdf::pdf(&document, &typst_pdf::PdfOptions::default())
+                .map_err(|error| anyhow::anyhow!("PDF export failed: {error:?}"))?;
+            artifacts.push(Artifact {
+                format: OutputFormat::Pdf,
+                page: None,
+                file_name: format!("{stem}.pdf"),
+                bytes,
+            });
         }
 
         Ok(RenderOutcome {
@@ -238,7 +260,7 @@ mod tests {
         let outcome = renderer
             .render(
                 Path::new("examples/embedded-noto/embedded-noto.typ"),
-                &[OutputFormat::Svg, OutputFormat::Png],
+                &[OutputFormat::Svg, OutputFormat::Png, OutputFormat::Pdf],
                 144.0,
             )
             .expect("embedded Noto example should render");
@@ -248,7 +270,7 @@ mod tests {
             "warnings: {:?}",
             outcome.warnings
         );
-        assert_eq!(outcome.artifacts.len(), 2);
+        assert_eq!(outcome.artifacts.len(), 3);
 
         let svg = outcome
             .artifacts
@@ -263,5 +285,13 @@ mod tests {
             .find(|artifact| artifact.format == OutputFormat::Png)
             .expect("PNG artifact should exist");
         assert!(png.bytes.starts_with(b"\x89PNG\r\n\x1a\n"));
+
+        let pdf = outcome
+            .artifacts
+            .iter()
+            .find(|artifact| artifact.format == OutputFormat::Pdf)
+            .expect("PDF artifact should exist");
+        assert!(pdf.bytes.starts_with(b"%PDF-"));
+        assert_eq!(pdf.page, None);
     }
 }

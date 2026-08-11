@@ -4,7 +4,7 @@
 
 CeTZ Renderer is an independent Rust project. It does not depend on the CeTZ
 Studio application repository. A caller supplies a Typst/CeTZ `.typ` file and
-receives SVG, PNG, or both. Applications should integrate through the executable,
+receives SVG, PNG, PDF, or a supported combination. Applications should integrate through the executable,
 HTTP API, or a pinned Git submodule.
 
 ## Execution paths
@@ -15,7 +15,7 @@ HTTP API, or a pinned Git submodule.
   and Typst memoization cache in one process.
 - The daemon uses a bounded worker semaphore and admission queue. Full admission
   returns HTTP 429 instead of growing memory without limit.
-- SVG and PNG requested together are exported from one compiled Typst document.
+- SVG, PNG, and PDF requested together are exported from one compiled Typst document.
 - Project source files are resolved on every request so edits are observed while
   reusable compiler state remains warm.
 - The binary includes Typst's default font set plus Noto Sans KR Regular. The

@@ -1,6 +1,6 @@
 # CeTZ Renderer
 
-Native Typst 0.14.2 renderer. One binary provides a single-file CLI and a long-running HTTP daemon. Typst, CeTZ package resolution, embedded fonts, SVG export, and PNG rasterization run in-process; `typst.exe`, Node, and Sharp are not launched.
+Native Typst 0.14.2 renderer. One binary provides a single-file CLI and a long-running HTTP daemon. Typst, CeTZ package resolution, embedded fonts, SVG export, PNG rasterization, and PDF export run in-process; `typst.exe`, Node, and Sharp are not launched.
 
 ## Build
 
@@ -12,13 +12,13 @@ The binary is `target/release/cetz-render.exe`.
 
 ## Single-file converter
 
-Each example ships with its Typst source plus rendered SVG and PNG outputs. Release
+Each example ships with its Typst source plus rendered SVG, PNG, and PDF outputs. Release
 packaging refreshes every output first, then includes the complete `examples/`
 directory in the archive.
 
 ### CeTZ editor export
 
-[Typst source](examples/editor-export.typ) · [SVG output](examples/editor-export.svg) · [PNG output](examples/editor-export.png)
+[Typst source](examples/editor-export.typ) · [SVG output](examples/editor-export.svg) · [PNG output](examples/editor-export.png) · [PDF output](examples/editor-export.pdf)
 
 <p><img src="examples/editor-export.png" alt="CeTZ editor export preview" width="620"></p>
 
@@ -28,10 +28,10 @@ target/release/cetz-render.exe render `
   --root . `
   examples/editor-export.typ
 
-# SVG and PNG from one Typst compilation
+# SVG, PNG, and PDF from one Typst compilation
 target/release/cetz-render.exe render `
   --root . `
-  --format both `
+  --format all `
   --output-dir rendered-rs `
   --json `
   examples/editor-export.typ
@@ -39,7 +39,7 @@ target/release/cetz-render.exe render `
 # Local CeTZ checkout import
 target/release/cetz-render.exe render `
   --root ../cetz `
-  --format both `
+  --format all `
   ../cetz/rendered/local-demo.typ
 ```
 
@@ -48,17 +48,17 @@ System font scanning is disabled by default. Use `--system-fonts` or repeated `-
 ### Embedded Korean font
 
 Noto Sans KR Regular is embedded in the binary. This example renders Korean,
-English, and numbers to SVG and PNG without enabling system fonts or supplying a
+English, and numbers to SVG, PNG, and PDF without enabling system fonts or supplying a
 font path:
 
-[Typst source](examples/embedded-noto/embedded-noto.typ) · [SVG output](examples/embedded-noto/embedded-noto.svg) · [PNG output](examples/embedded-noto/embedded-noto.png)
+[Typst source](examples/embedded-noto/embedded-noto.typ) · [SVG output](examples/embedded-noto/embedded-noto.svg) · [PNG output](examples/embedded-noto/embedded-noto.png) · [PDF output](examples/embedded-noto/embedded-noto.pdf)
 
 <p><img src="examples/embedded-noto/embedded-noto.png" alt="Embedded Korean font preview" width="620"></p>
 
 ```powershell
 target/release/cetz-render.exe render `
   --root . `
-  --format both `
+  --format all `
   --output-dir rendered-rs `
   --json `
   examples/embedded-noto/embedded-noto.typ
@@ -69,14 +69,14 @@ target/release/cetz-render.exe render `
 The company risk-card example keeps its source in a dedicated example folder
 and uses only CeTZ primitives plus the embedded Korean font:
 
-[Typst source](examples/company-risk-card/company-risk-card.typ) · [SVG output](examples/company-risk-card/company-risk-card.svg) · [PNG output](examples/company-risk-card/company-risk-card.png)
+[Typst source](examples/company-risk-card/company-risk-card.typ) · [SVG output](examples/company-risk-card/company-risk-card.svg) · [PNG output](examples/company-risk-card/company-risk-card.png) · [PDF output](examples/company-risk-card/company-risk-card.pdf)
 
 <p><img src="examples/company-risk-card/company-risk-card.png" alt="Company risk card preview" width="720"></p>
 
 ```powershell
 target/release/cetz-render.exe render `
   --root . `
-  --format both `
+  --format all `
   --output-dir rendered-rs `
   examples/company-risk-card/company-risk-card.typ
 ```
@@ -90,7 +90,8 @@ renders a Korean UART datasheet without system fonts:
 [Typst source](examples/serial-protocol/serial-protocol.typ) ·
 [Component source](examples/serial-protocol/protocol-components.typ) ·
 [Page 1 SVG](examples/serial-protocol/serial-protocol-001.svg) ·
-[Page 2 SVG](examples/serial-protocol/serial-protocol-002.svg)
+[Page 2 SVG](examples/serial-protocol/serial-protocol-002.svg) ·
+[PDF output](examples/serial-protocol/serial-protocol.pdf)
 
 <p>
   <img src="examples/serial-protocol/serial-protocol-001.png" alt="Serial protocol preview page 1" width="390">
@@ -100,7 +101,7 @@ renders a Korean UART datasheet without system fonts:
 ```powershell
 target/release/cetz-render.exe render `
   --root . `
-  --format both `
+  --format all `
   --output-dir rendered-rs `
   examples/serial-protocol/serial-protocol.typ
 ```
@@ -110,14 +111,14 @@ target/release/cetz-render.exe render `
 The front-panel example models a UV meter with a segmented LCD and five tactile
 buttons:
 
-[Typst source](examples/uv-meter-front.typ) · [SVG output](examples/uv-meter-front.svg) · [PNG output](examples/uv-meter-front.png)
+[Typst source](examples/uv-meter-front.typ) · [SVG output](examples/uv-meter-front.svg) · [PNG output](examples/uv-meter-front.png) · [PDF output](examples/uv-meter-front.pdf)
 
 <p><img src="examples/uv-meter-front.png" alt="UV meter front-panel preview" width="420"></p>
 
 ```powershell
 target/release/cetz-render.exe render `
   --root . `
-  --format both `
+  --format all `
   --output-dir rendered-rs `
   examples/uv-meter-front.typ
 ```
@@ -127,14 +128,14 @@ target/release/cetz-render.exe render `
 A second front-view device example reconstructs a 3 x 5 LCD key deck with a
 narrow system-status display from a physical reference:
 
-[Typst source](examples/monstar-deck-front.typ) · [SVG output](examples/monstar-deck-front.svg) · [PNG output](examples/monstar-deck-front.png)
+[Typst source](examples/monstar-deck-front.typ) · [SVG output](examples/monstar-deck-front.svg) · [PNG output](examples/monstar-deck-front.png) · [PDF output](examples/monstar-deck-front.pdf)
 
 <p><img src="examples/monstar-deck-front.png" alt="LCD key deck front-view preview" width="620"></p>
 
 ```powershell
 target/release/cetz-render.exe render `
   --root . `
-  --format both `
+  --format all `
   --output-dir rendered-rs `
   examples/monstar-deck-front.typ
 ```
@@ -144,19 +145,21 @@ target/release/cetz-render.exe render `
 The same device is also available in a raised three-quarter perspective matched
 to the physical reference, with visible front and side surfaces:
 
-[Typst source](examples/monstar-deck-isometric.typ) · [SVG output](examples/monstar-deck-isometric.svg) · [PNG output](examples/monstar-deck-isometric.png)
+[Typst source](examples/monstar-deck-isometric.typ) · [SVG output](examples/monstar-deck-isometric.svg) · [PNG output](examples/monstar-deck-isometric.png) · [PDF output](examples/monstar-deck-isometric.pdf)
 
 <p><img src="examples/monstar-deck-isometric.png" alt="LCD key deck isometric preview" width="620"></p>
 
 ```powershell
 target/release/cetz-render.exe render `
   --root . `
-  --format both `
+  --format all `
   --output-dir rendered-rs `
   examples/monstar-deck-isometric.typ
 ```
 
-Multi-page inputs produce `name-001.svg`, `name-002.svg`, and equivalent PNG names.
+Use `--format pdf` for PDF only, `--format both` for SVG and PNG, or
+`--format all` for all three outputs. Multi-page inputs produce numbered SVG/PNG
+files and one multi-page `name.pdf` document.
 
 ## Daemon
 
@@ -181,7 +184,7 @@ Render:
 ```powershell
 $body = @{
   input = "examples/editor-export.typ"
-  format = "both"
+  format = "all"
   ppi = 144
 } | ConvertTo-Json
 
@@ -199,7 +202,7 @@ The daemon admits at most `workers + queue-capacity` requests. When full, it res
 `--warmup` compiles one representative document before the HTTP listener starts,
 so font, package, CeTZ/WASM, and memoization cold-start work is not paid by the
 first user request. JSON timings separate engine initialization, queue wait,
-Typst compile, SVG/PNG export, artifact write, and end-to-end total where
+Typst compile, SVG/PNG/PDF export, artifact write, and end-to-end total where
 applicable.
 
 ## Using it from another repository

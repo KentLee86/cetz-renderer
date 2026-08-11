@@ -3,7 +3,7 @@
 ## Mission
 
 Maintain a small, native Rust renderer that turns user-supplied Typst/CeTZ files
-into SVG and PNG. Optimize both one-shot latency and concurrent daemon throughput
+into SVG, PNG, and PDF. Optimize both one-shot latency and concurrent daemon throughput
 without changing document semantics or hiding cold-start costs.
 
 ## Read first
@@ -20,7 +20,7 @@ Load only what the task needs:
 ## Repository map
 
 - `src/main.rs`: CLI parsing, `render` and `serve` entrypoints, warm-up.
-- `src/engine.rs`: Typst world, path containment, compile, SVG/PNG export, writes.
+- `src/engine.rs`: Typst world, path containment, compile, SVG/PNG/PDF export, writes.
 - `src/server.rs`: HTTP routes, bounded admission queue, worker pool, artifacts.
 - `examples/`: runnable Typst/CeTZ inputs used for smoke verification.
 - `docs/`: architectural decisions and project persona.
@@ -29,7 +29,7 @@ Load only what the task needs:
 ## Required behavior
 
 - Keep `render` and `serve` in one binary named `cetz-render`.
-- Compile once when a request asks for both SVG and PNG.
+- Compile once when a request asks for multiple output formats.
 - Keep inputs inside `--root`; do not weaken canonical-path containment.
 - Keep system font discovery disabled unless the caller opts in.
 - Preserve bounded concurrency and HTTP 429 backpressure.
@@ -47,7 +47,7 @@ Run the narrowest relevant checks, then the full local gate before committing:
 cargo fmt -- --check
 cargo clippy --all-targets -- -D warnings
 cargo test
-cargo run -- render --root . --format both --output-dir rendered-rs --json examples/editor-export.typ
+cargo run -- render --root . --format all --output-dir rendered-rs --json examples/editor-export.typ
 ```
 
 Generated files belong in `target/`, `rendered-rs/`, or

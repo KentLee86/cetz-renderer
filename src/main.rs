@@ -15,7 +15,7 @@ use tracing_subscriber::EnvFilter;
 #[command(
     name = "cetz-render",
     version,
-    about = "Native CeTZ/Typst SVG and PNG renderer"
+    about = "Native CeTZ/Typst SVG, PNG, and PDF renderer"
 )]
 struct Cli {
     #[command(subcommand)]
@@ -96,14 +96,18 @@ pub enum FormatArg {
     #[default]
     Svg,
     Png,
+    Pdf,
     Both,
+    All,
 }
 
 pub fn formats_for(format: FormatArg) -> Vec<OutputFormat> {
     match format {
         FormatArg::Svg => vec![OutputFormat::Svg],
         FormatArg::Png => vec![OutputFormat::Png],
+        FormatArg::Pdf => vec![OutputFormat::Pdf],
         FormatArg::Both => vec![OutputFormat::Svg, OutputFormat::Png],
+        FormatArg::All => vec![OutputFormat::Svg, OutputFormat::Png, OutputFormat::Pdf],
     }
 }
 
@@ -226,6 +230,14 @@ mod tests {
         assert_eq!(
             formats_for(FormatArg::Both),
             vec![OutputFormat::Svg, OutputFormat::Png]
+        );
+    }
+
+    #[test]
+    fn all_expands_to_three_exports() {
+        assert_eq!(
+            formats_for(FormatArg::All),
+            vec![OutputFormat::Svg, OutputFormat::Png, OutputFormat::Pdf]
         );
     }
 

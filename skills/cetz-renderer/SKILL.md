@@ -1,6 +1,6 @@
 ---
 name: cetz-renderer
-description: Build, modify, diagnose, benchmark, or validate the native Rust Typst/CeTZ renderer, including its render and serve commands, HTTP daemon, fonts, SVG/PNG export, visual examples, concurrency, backpressure, timing fields, dependencies, and performance claims. Use for work in the cetz-renderer repository or for requests involving cetz-render, Typst/CeTZ rendering, renderer artifacts, or renderer-specific visual fidelity.
+description: Build, modify, diagnose, benchmark, or validate the native Rust Typst/CeTZ renderer, including its render and serve commands, HTTP daemon, fonts, SVG/PNG/PDF export, visual examples, concurrency, backpressure, timing fields, dependencies, and performance claims. Use for work in the cetz-renderer repository or for requests involving cetz-render, Typst/CeTZ rendering, renderer artifacts, or renderer-specific visual fidelity.
 ---
 
 # CeTZ Renderer
@@ -28,7 +28,7 @@ its integration contract also changes.
 ## Work safely
 
 - Keep one native binary named `cetz-render` with `render` and `serve`.
-- Compile once when a request asks for both SVG and PNG.
+- Compile once when a request asks for multiple output formats.
 - Keep canonical input paths contained by `--root`.
 - Keep system font discovery opt-in and preserve explicit `--font-path` support.
 - Ensure daemon requests observe changed project files while retaining reusable
@@ -49,7 +49,7 @@ its integration contract also changes.
 1. State the behavior being preserved or changed.
 2. Trace CLI or HTTP input through resolution, compilation, export, and write.
 3. Make the narrowest code, example, test, and documentation changes.
-4. For visual work, render the actual `.typ` input to SVG and PNG and inspect
+4. For visual work, render the actual `.typ` input to SVG, PNG, and PDF and inspect
    the rendered image. Compilation alone is insufficient.
 5. Run the narrowest relevant check, then the full local gate.
 6. Report the binary profile, cold or warm state, input, formats, concurrency,
@@ -68,5 +68,5 @@ CLI, HTTP, daemon, font, or performance changes.
   refresh from a successful compile.
 - Do not enable system fonts in deterministic font tests.
 - Do not cache project sources in a way that makes daemon renders stale.
-- Do not compile separately for SVG and PNG when both are requested.
+- Do not compile separately for output formats requested together.
 - Keep examples compatible with the pinned Typst and CeTZ versions.

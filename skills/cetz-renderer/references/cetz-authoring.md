@@ -18,7 +18,7 @@ device or diagram views.
 - Select a bundled font explicitly when the example validates that font.
 - Test with system font discovery disabled and no external font path.
 - Treat a missing-font warning or substituted glyph as a failure.
-- Inspect the PNG for visible glyph correctness; valid SVG/PNG signatures alone
+- Inspect the PNG for visible glyph correctness; valid SVG/PNG/PDF signatures alone
   do not prove font fidelity.
 
 ## Projection and reference matching
@@ -34,17 +34,17 @@ device or diagram views.
 
 ## Visual acceptance
 
-Render both formats:
+Render all formats:
 
 ```powershell
 target/release/cetz-render.exe render `
   --root . `
-  --format both `
+  --format all `
   --output-dir rendered-rs `
   --json `
   examples/<example>.typ
 ```
 
 Require zero unexpected warnings. Inspect the PNG at original resolution and
-confirm the SVG is non-empty. Report deliberate deviations from the reference
+confirm the SVG and PDF are non-empty. Report deliberate deviations from the reference
 instead of calling an approximate angle or layout exact.

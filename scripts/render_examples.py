@@ -12,13 +12,18 @@ from pathlib import Path
 EXAMPLES = (
     (
         Path("examples/editor-export.typ"),
-        (Path("examples/editor-export.svg"), Path("examples/editor-export.png")),
+        (
+            Path("examples/editor-export.svg"),
+            Path("examples/editor-export.png"),
+            Path("examples/editor-export.pdf"),
+        ),
     ),
     (
         Path("examples/embedded-noto/embedded-noto.typ"),
         (
             Path("examples/embedded-noto/embedded-noto.svg"),
             Path("examples/embedded-noto/embedded-noto.png"),
+            Path("examples/embedded-noto/embedded-noto.pdf"),
         ),
     ),
     (
@@ -26,6 +31,7 @@ EXAMPLES = (
         (
             Path("examples/company-risk-card/company-risk-card.svg"),
             Path("examples/company-risk-card/company-risk-card.png"),
+            Path("examples/company-risk-card/company-risk-card.pdf"),
         ),
     ),
     (
@@ -35,17 +41,23 @@ EXAMPLES = (
             Path("examples/serial-protocol/serial-protocol-001.png"),
             Path("examples/serial-protocol/serial-protocol-002.svg"),
             Path("examples/serial-protocol/serial-protocol-002.png"),
+            Path("examples/serial-protocol/serial-protocol.pdf"),
         ),
     ),
     (
         Path("examples/uv-meter-front.typ"),
-        (Path("examples/uv-meter-front.svg"), Path("examples/uv-meter-front.png")),
+        (
+            Path("examples/uv-meter-front.svg"),
+            Path("examples/uv-meter-front.png"),
+            Path("examples/uv-meter-front.pdf"),
+        ),
     ),
     (
         Path("examples/monstar-deck-front.typ"),
         (
             Path("examples/monstar-deck-front.svg"),
             Path("examples/monstar-deck-front.png"),
+            Path("examples/monstar-deck-front.pdf"),
         ),
     ),
     (
@@ -53,6 +65,7 @@ EXAMPLES = (
         (
             Path("examples/monstar-deck-isometric.svg"),
             Path("examples/monstar-deck-isometric.png"),
+            Path("examples/monstar-deck-isometric.pdf"),
         ),
     ),
 )
@@ -102,7 +115,7 @@ def main() -> int:
                 "--root",
                 ".",
                 "--format",
-                "both",
+                "all",
                 "--output-dir",
                 str(source.parent),
                 str(source),

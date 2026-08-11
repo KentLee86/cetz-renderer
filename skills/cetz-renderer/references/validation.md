@@ -6,15 +6,15 @@ Run the narrow check first, then the complete gate:
 cargo fmt -- --check
 cargo clippy --all-targets -- -D warnings
 cargo test
-cargo run -- render --root . --format both --output-dir rendered-rs --json examples/editor-export.typ
+cargo run -- render --root . --format all --output-dir rendered-rs --json examples/editor-export.typ
 ```
 
 ## Match evidence to the claim
 
-- Engine or export: run unit tests and an SVG+PNG smoke render.
+- Engine or export: run unit tests and an SVG+PNG+PDF smoke render.
 - Font: disable system fonts, omit external font paths, require no missing-font
   warning, verify signatures, and inspect glyphs.
-- Visual example: inspect rendered PNG and SVG, not only exit status.
+- Visual example: inspect rendered PNG, SVG, and PDF, not only exit status.
 - CLI or HTTP: verify JSON fields, warnings, paths, and multi-page names.
 - Daemon: verify health, warm-up, changed-source visibility, unique job
   directories, bounded concurrency, and overload HTTP 429.
@@ -26,7 +26,7 @@ Use this release command for measured one-shot runs:
 
 ```powershell
 cargo build --release
-target/release/cetz-render.exe render --root . --format both --output-dir rendered-rs --json examples/editor-export.typ
+target/release/cetz-render.exe render --root . --format all --output-dir rendered-rs --json examples/editor-export.typ
 ```
 
 Do not present build duration as render duration. Treat a single timing sample

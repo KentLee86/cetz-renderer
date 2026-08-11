@@ -52,7 +52,8 @@ fn default_ppi() -> f32 {
 #[derive(Debug, Serialize)]
 struct ArtifactResponse {
     format: OutputFormat,
-    page: usize,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    page: Option<usize>,
     bytes: usize,
     path: PathBuf,
     url: String,
