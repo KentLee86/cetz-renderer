@@ -59,6 +59,39 @@ target/release/cetz-render.exe render `
   examples/company-risk-card/company-risk-card.typ
 ```
 
+The front-panel example models a UV meter with a segmented LCD and five tactile
+buttons:
+
+```powershell
+target/release/cetz-render.exe render `
+  --root . `
+  --format both `
+  --output-dir rendered-rs `
+  examples/uv-meter-front.typ
+```
+
+A second front-view device example reconstructs a 3 x 5 LCD key deck with a
+narrow system-status display from a physical reference:
+
+```powershell
+target/release/cetz-render.exe render `
+  --root . `
+  --format both `
+  --output-dir rendered-rs `
+  examples/monstar-deck-front.typ
+```
+
+The same device is also available in a raised three-quarter perspective matched
+to the physical reference, with visible front and side surfaces:
+
+```powershell
+target/release/cetz-render.exe render `
+  --root . `
+  --format both `
+  --output-dir rendered-rs `
+  examples/monstar-deck-isometric.typ
+```
+
 Multi-page inputs produce `name-001.svg`, `name-002.svg`, and equivalent PNG names.
 
 ## Daemon
@@ -119,6 +152,34 @@ timings, and the rationale for the daemon architecture.
 
 Read `AGENTS.md` first when working with an AI coding agent. It routes repository
 knowledge, commands, invariants, and the role definitions in `docs/PERSONA.md`.
+
+### Agent skill
+
+The portable Agent Skills source is `skills/cetz-renderer`. It follows the open
+`SKILL.md` format and can be shared by Codex CLI, Claude Code, and other
+compatible agents. Install it at project scope with either script:
+
+```powershell
+.\scripts\install-agent-skill.ps1
+```
+
+```bash
+sh scripts/install-agent-skill.sh
+```
+
+The installer asks separately about the universal `.agents/skills` target,
+Claude Code, Pi, and OpenHands, then offers a symbolic link (recommended) or a
+copy. It never replaces an existing target without confirmation. Claude Code
+officially supports symlinked skill directories in version 2.1.203 and later;
+use copy mode for older versions. Non-interactive dry runs are also available:
+
+```powershell
+.\scripts\install-agent-skill.ps1 -Mode Symlink -Yes -DryRun
+```
+
+```bash
+sh scripts/install-agent-skill.sh --mode symlink --yes --dry-run
+```
 
 ```powershell
 cargo fmt -- --check
