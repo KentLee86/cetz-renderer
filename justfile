@@ -34,18 +34,24 @@ package-linux version: (release-build "x86_64-unknown-linux-gnu")
     cp README.md LICENSE 'dist/cetz-render-v{{version}}-linux-x86_64/'
     tar -C dist -czf 'dist/cetz-render-v{{version}}-linux-x86_64.tar.gz' 'cetz-render-v{{version}}-linux-x86_64'
 
-publish version: (check-version version)
-    #!/usr/bin/env bash
-    set -euo pipefail
-    test "$(git describe --tags --exact-match)" = "v{{version}}"
-    gh release create "v{{version}}" dist/* \
-      --repo KentLee86/cetz-renderer \
-      --title "cetz-render v{{version}}" \
-      --generate-notes \
-      --verify-tag
+package-linux-local version: (check-version version)
+    docker run --rm --mount "type=bind,source={{justfile_directory()}},target=/work" --mount "source=cetz-renderer-cargo-registry,target=/usr/local/cargo/registry" --workdir /work rust:1.92-bookworm bash -lc "cargo build --release --locked --target x86_64-unknown-linux-gnu && rm -rf 'dist/cetz-render-v{{version}}-linux-x86_64' 'dist/cetz-render-v{{version}}-linux-x86_64.tar.gz' && mkdir -p 'dist/cetz-render-v{{version}}-linux-x86_64' && cp 'target/x86_64-unknown-linux-gnu/release/cetz-render' 'dist/cetz-render-v{{version}}-linux-x86_64/cetz-render' && cp README.md LICENSE 'dist/cetz-render-v{{version}}-linux-x86_64/' && tar -C dist -czf 'dist/cetz-render-v{{version}}-linux-x86_64.tar.gz' 'cetz-render-v{{version}}-linux-x86_64'"
 
-release version: (check-version version) check
-    git diff --quiet
-    git diff --cached --quiet
+package-all-local version: (check-version version)
+    just package-windows {{version}}
+    just package-linux-local {{version}}
+
+publish version: (check-version version)
+    python -c "import subprocess, sys; tag = subprocess.check_output(['git', 'describe', '--tags', '--exact-match'], text=True).strip(); sys.exit(0) if tag == 'v{{version}}' else sys.exit(f'HEAD is {tag}, expected v{{version}}')"
+    gh release create "v{{version}}" "dist/cetz-render-v{{version}}-windows-x86_64.zip" "dist/cetz-render-v{{version}}-linux-x86_64.tar.gz" --repo KentLee86/cetz-renderer --title "cetz-render v{{version}}" --generate-notes --verify-tag
+
+release-tag version: (check-version version) check
+    python -c "import subprocess, sys; dirty = subprocess.check_output(['git', 'status', '--porcelain'], text=True); sys.exit(0) if not dirty else sys.exit('release tagging requires a clean worktree')"
     git tag -a 'v{{version}}' -m 'cetz-render v{{version}}'
     git push --atomic origin HEAD 'refs/tags/v{{version}}'
+
+release-local version: (check-version version) check
+    python -c "import subprocess, sys; dirty = subprocess.check_output(['git', 'status', '--porcelain'], text=True); sys.exit(0) if not dirty else sys.exit('local release requires a clean worktree')"
+    python -c "import subprocess, sys; head = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip(); tag = subprocess.check_output(['git', 'rev-list', '-n', '1', 'v{{version}}'], text=True).strip(); sys.exit(0) if head == tag else sys.exit('release tag does not point at HEAD')"
+    just package-all-local {{version}}
+    just publish {{version}}

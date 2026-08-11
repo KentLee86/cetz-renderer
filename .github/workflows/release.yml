@@ -1,26 +1,18 @@
 name: Release
 
 on:
-  push:
-    tags:
-      - "v*.*.*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Existing release tag version without the v prefix
+        required: true
+        type: string
 
 permissions:
   contents: write
 
 jobs:
-  version:
-    runs-on: ubuntu-latest
-    outputs:
-      number: ${{ steps.version.outputs.number }}
-    steps:
-      - id: version
-        name: Read version from tag
-        shell: bash
-        run: echo "number=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
-
   build:
-    needs: version
     strategy:
       fail-fast: false
       matrix:
@@ -34,16 +26,18 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: v${{ inputs.version }}
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy, rustfmt
       - uses: taiki-e/install-action@just
       - name: Verify package version
-        run: just check-version "${{ needs.version.outputs.number }}"
+        run: just check-version "${{ inputs.version }}"
       - name: Run full gate
         run: just check
       - name: Build and package
-        run: just ${{ matrix.package }} "${{ needs.version.outputs.number }}"
+        run: just ${{ matrix.package }} "${{ inputs.version }}"
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact }}
@@ -51,12 +45,13 @@ jobs:
           if-no-files-found: error
 
   publish:
-    needs: [version, build]
+    needs: build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          ref: v${{ inputs.version }}
       - uses: taiki-e/install-action@just
       - uses: actions/download-artifact@v4
         with:
@@ -65,4 +60,4 @@ jobs:
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: just publish "${{ needs.version.outputs.number }}"
+        run: just publish "${{ inputs.version }}"

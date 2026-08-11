@@ -22,12 +22,20 @@ just render-card
 just package-windows 0.1.0
 ```
 
-On Linux, `just package-linux 0.1.0` produces the equivalent native archive.
-The platform recipes deliberately build natively so the release does not rely
-on an unverified cross-linker.
+`just package-all-local 0.1.0` builds Windows natively and Linux/amd64 in the
+local Docker Linux engine, then creates both archives under `dist/`. This is the
+default release path and keeps compilation on the current computer.
 
-From a clean, committed default branch, `just release 0.1.0` verifies the
+From a clean, committed default branch, `just release-tag 0.1.0` verifies the
 version, runs the full gate, creates `v0.1.0`, and atomically pushes the branch
-and tag. The tag starts the release workflow, which builds both archives and
-publishes the GitHub Release. Build time is packaging evidence, not render-time
-performance evidence.
+and tag. Run `just release-local 0.1.0` at that tagged commit to build both local
+archives and publish the GitHub Release.
+
+CI never runs a release build from a tag automatically. Only when a hosted build
+is explicitly wanted, dispatch the workflow with an existing version tag:
+
+```powershell
+gh workflow run Release --ref main -f version=0.1.0
+```
+
+Build time is packaging evidence, not render-time performance evidence.
