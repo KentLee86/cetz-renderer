@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json.schemastore.org/wrangler.json",
+  "name": "billowing-sun-c4c2",
+  "main": "./worker.js",
+  "compatibility_date": "2026-08-11",
+  "assets": {
+    "directory": "../../dist/browser-poc-full-br",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  }
+}

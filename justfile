@@ -17,6 +17,19 @@ render-examples:
     cargo build --release --locked
     python scripts/render_examples.py --force
 
+browser-poc-build:
+    if (-not (Test-Path 'target/wasm-tools/bin/wasm-bindgen.exe')) { cargo install wasm-bindgen-cli --version 0.2.104 --locked --root target/wasm-tools }
+    python browser-poc/build_variants.py
+
+browser-poc-serve: browser-poc-build
+    python browser-poc/serve.py --bind 0.0.0.0 --port 8000
+
+browser-poc-package-full-br:
+    python browser-poc/package_full_br.py
+
+browser-poc-deploy-cloudflare: browser-poc-package-full-br
+    npx --yes wrangler@latest deploy --config browser-poc/cloudflare/wrangler.jsonc
+
 sync-readme-ko:
     codex exec --ephemeral --sandbox workspace-write -C "{{justfile_directory()}}" 'First inspect both git diff -- README.md and git diff --cached -- README.md, then read the complete README.md and README.ko.md. Update only README.ko.md so it reflects the current English README. Preserve Markdown structure, links, images, commands, code, paths, flags, identifiers, filenames, and technical meaning. Write fluent, professional Korean for Korean developers: translate by meaning instead of sentence by sentence, freely reorder or split sentences when that reads more naturally, use idiomatic Korean technical wording, and review the result once specifically to remove translationese and English sentence structure. If the Git diff is empty, still compare the complete documents and synchronize any missing or stale content. Before finishing, verify heading hierarchy, fenced code blocks, and link and image targets against README.md, then confirm that no file except README.ko.md was edited by this command. Do not edit README.md or any other file, and do not commit.'
 

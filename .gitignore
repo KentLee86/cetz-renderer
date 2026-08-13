@@ -2,4 +2,8 @@
 /dist/
 /rendered-rs/
 /rendered-rs-daemon/
+/browser-poc/target/
+/browser-poc/web/pkg/
+/.playwright-cli/
+/output/playwright/
 *.log

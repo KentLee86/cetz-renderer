@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:,">
+    <title>CeTZ Renderer Browser PoC</title>
+    <style>
+      :root { color-scheme: light; font-family: "Noto Sans KR", system-ui, sans-serif; }
+      body { margin: 0; background: #edf3f8; color: #16283a; }
+      main { max-width: 1100px; margin: 32px auto; padding: 0 20px; }
+      h1 { margin-bottom: 6px; }
+      .muted { color: #60758a; }
+      nav { display: flex; gap: 8px; margin: 14px 0; flex-wrap: wrap; }
+      nav a { padding: 7px 10px; border-radius: 6px; background: #dfeaf3; color: #174d75; text-decoration: none; }
+      .examples { display: flex; gap: 8px; margin: 0 0 12px; flex-wrap: wrap; }
+      .examples button { padding: 7px 10px; background: #e3edf5; color: #174d75; }
+      .examples button:hover { background: #cfe1ef; }
+      .examples button.active { background: #1769aa; color: white; }
+      .grid { display: grid; grid-template-columns: minmax(320px, 1fr) minmax(320px, 1fr); gap: 18px; }
+      section { background: white; border: 1px solid #cfdae4; border-radius: 12px; padding: 18px; box-shadow: 0 6px 22px #27445c12; }
+      textarea { box-sizing: border-box; width: 100%; min-height: 420px; resize: vertical; padding: 14px; border: 1px solid #b7c6d4; border-radius: 8px; font: 14px/1.55 ui-monospace, monospace; }
+      button, a.download { display: inline-block; border: 0; border-radius: 7px; padding: 10px 14px; background: #1769aa; color: white; text-decoration: none; cursor: pointer; }
+      button:disabled { background: #8aa3b8; cursor: wait; }
+      .actions { display: flex; align-items: center; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+      #preview svg { width: 100%; height: auto; border: 1px solid #e0e7ed; }
+      #status { min-height: 24px; margin: 10px 0; color: #315269; }
+      @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>CeTZ Renderer 브라우저 PoC</h1>
+      <p class="muted">서버 호출 없이 브라우저의 WebAssembly 안에서 CeTZ를 실행하고 SVG·PNG·PDF를 생성합니다.</p>
+      <nav>
+        <a href="?variant=full">Full</a>
+        <a href="?variant=full-opt">Full + wasm-opt</a>
+        <a href="?variant=svg-only">SVG only</a>
+        <a href="?variant=svg-only-opt">SVG only + wasm-opt</a>
+      </nav>
+      <div class="grid">
+        <section>
+          <div class="examples" aria-label="예제 선택">
+            <button type="button" data-example="editor-export" data-source="examples/editor-export.typ">기본 다이어그램</button>
+            <button type="button" data-example="ddr3l-power-domain" data-source="examples/ddr3l-power-domain.typ">DDR3L 전원 도메인</button>
+            <button type="button" data-example="company-risk-card" data-source="examples/company-risk-card.typ">회사 리스크 카드</button>
+            <button type="button" data-example="uv-meter-front" data-source="examples/uv-meter-front.typ">UV 미터 전면</button>
+          </div>
+          <textarea id="source" spellcheck="false">#import "@preview/cetz:0.5.2"
+#set page(width: auto, height: auto, margin: 14pt)
+#set text(font: "Noto Sans KR")
+
+#cetz.canvas(length: 1cm, padding: 0.35, {
+  import cetz.draw: *
+
+  line((-2.2, 0), (2.2, 0), stroke: (paint: rgb("1769aa"), thickness: 2pt))
+  circle((-2.2, 0), radius: 0.55, fill: rgb("d9efe2"), stroke: rgb("287a4d"))
+  rect((-0.8, -0.55), (0.8, 0.55), radius: 5pt, fill: rgb("fff0cc"), stroke: rgb("a66813"))
+  circle((2.2, 0), radius: 0.55, fill: rgb("f7dddd"), stroke: rgb("a23a3a"))
+  content((0, 1.15), text(size: 18pt, weight: "bold", fill: rgb("124f82"))[CeTZ 브라우저 렌더링])
+  content((-2.2, 0), [입력])
+  content((0, 0), [WASM])
+  content((2.2, 0), [출력])
+})</textarea>
+          <div class="actions">
+            <button id="render">렌더링</button>
+            <span id="status"></span>
+          </div>
+        </section>
+        <section>
+          <div id="preview"></div>
+          <div class="actions" id="downloads" hidden>
+            <a class="download" id="png" download="browser-poc.png">PNG 저장</a>
+            <a class="download" id="pdf" download="browser-poc.pdf">PDF 저장</a>
+          </div>
+        </section>
+      </div>
+    </main>
+    <script type="module">
+      const variants = new Set(["full", "full-opt", "svg-only", "svg-only-opt"]);
+      const params = new URLSearchParams(location.search);
+      const requested = params.get("variant") ?? "full";
+      const variant = variants.has(requested) ? requested : "full";
+      const module = await import(`./pkg/${variant}/cetz_renderer_browser_poc.js`);
+      const { default: init, render } = module;
+
+      const button = document.querySelector("#render");
+      const source = document.querySelector("#source");
+      const status = document.querySelector("#status");
+      const preview = document.querySelector("#preview");
+      const downloads = document.querySelector("#downloads");
+      const links = { png: document.querySelector("#png"), pdf: document.querySelector("#pdf") };
+      let urls = [];
+
+      await init({ module_or_path: `./pkg/${variant}/cetz_renderer_browser_poc_bg.wasm` });
+      status.textContent = `${variant} 준비 완료`;
+
+      const examples = [...document.querySelectorAll("[data-example]")];
+
+      async function loadExample(example, updateAddress = true) {
+        status.textContent = "예제 불러오는 중…";
+        try {
+          const response = await fetch(example.dataset.source);
+          if (!response.ok) throw new Error(`예제 로드 실패: HTTP ${response.status}`);
+          source.value = await response.text();
+          examples.forEach((item) => item.classList.toggle("active", item === example));
+          if (updateAddress) {
+            const url = new URL(location.href);
+            url.searchParams.set("example", example.dataset.example);
+            history.replaceState(null, "", url);
+          }
+          button.click();
+        } catch (error) {
+          status.textContent = String(error);
+        }
+      }
+
+      for (const example of examples) {
+        example.addEventListener("click", () => loadExample(example));
+      }
+
+      button.addEventListener("click", () => {
+        button.disabled = true;
+        status.textContent = "렌더링 중…";
+        const started = performance.now();
+        try {
+          const output = render(source.value, 144);
+          urls.forEach(URL.revokeObjectURL);
+          urls = [];
+          preview.innerHTML = output.svg;
+          for (const [name, bytes] of [["png", output.png], ["pdf", output.pdf]]) {
+            links[name].hidden = bytes.length === 0;
+            if (bytes.length === 0) continue;
+            const type = name === "png" ? "image/png" : "application/pdf";
+            const url = URL.createObjectURL(new Blob([bytes], { type }));
+            links[name].href = url;
+            urls.push(url);
+          }
+          downloads.hidden = output.png.length === 0 && output.pdf.length === 0;
+          status.textContent = `${variant}: ${(performance.now() - started).toFixed(1)} ms`;
+          output.free();
+        } catch (error) {
+          preview.replaceChildren();
+          downloads.hidden = true;
+          status.textContent = String(error);
+        } finally {
+          button.disabled = false;
+        }
+      });
+
+      const selected = examples.find((example) => example.dataset.example === params.get("example"));
+      if (selected) {
+        await loadExample(selected, false);
+      } else {
+        button.click();
+      }
+    </script>
+  </body>
+</html>
