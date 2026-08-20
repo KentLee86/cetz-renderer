@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="14 16 72 72">
+  <title>Onbit Capital mark</title>
+  <!-- open teal ring, gap at the upper right -->
+  <path fill="none" stroke="#007F6B" stroke-width="11" stroke-linecap="round"
+        d="M 67.21 27.42 A 30 30 0 1 0 79.89 49.39"/>
+  <!-- the light sitting in the gap -->
+  <circle fill="#E39A2B" cx="75.98" cy="37" r="8.5"/>
+</svg>
